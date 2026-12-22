@@ -3664,9 +3664,9 @@
       // 2026-09-02 按你的要求新增,细节见真实文件 fragments/OfferDashboard/
       // OfferDashboard.vue 同名 computed 注释
       var effectiveMultiDealer = computed(function () { return props.isMultiDealer && activeMainTab.value === 'selling'; });
-      // 2026-12-17 新增,配合 Notes 功能,细节见 fragments/OfferDashboard/
-      // OfferDashboard.vue 同名 computed 注释。
-      var showNotesValue = computed(function () { return true; });
+      // 2026-12-17 新增,配合 Notes 功能,2026-12-22 改回 Buying-only,
+      // 细节见 fragments/OfferDashboard/OfferDashboard.vue 同名 computed 注释。
+      var showNotesValue = computed(function () { return activeMainTab.value !== 'selling'; });
       // 2026-09-08(第三次)table view 表头+所有数据行共享的 grid 列宽
       // 定义,细节见 fragments/OfferDashboard/OfferDashboard.vue 同名
       // computed 注释和 notes.md 同名条目。

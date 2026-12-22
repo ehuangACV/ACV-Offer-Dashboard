@@ -1628,3 +1628,20 @@ none; }` 覆盖掉这个桌面专用的上限,mobile 列表(1列和2列两种状
 没有改(还是原来"`showNotesValue` 为真就...""`showNotes:
 showNotesValue.value`"这个写法),单纯是因为 `showNotesValue` 现在恒为
 true,结果自然变成"任何 tab 下都有 Notes 列/都传 showNotes:true"。
+
+## 2026-12-22 撤销上一条——Selling 本来就不该有 Notes,是你确认过的误改
+
+你反馈上一条(2026-12-19)是你自己判断错了:Selling side 原本就不应该有
+Notes,不是"漏做了要补上"。
+
+`showNotesValue` 改回 `computed(() => activeMainTab.value !== 'selling')`,
+和 2026-12-17 第一版、Frank 原型 `OFFERS_SELL_NOTES=false` 的行为一致。
+`tableGridColumns`/`rowsWithDealerMode`/`rowsAsCards` 三处代码同样没有改,
+原因和上面相反:`showNotesValue` 不再恒为 true,这三处原来就有的
+`showNotesValue` 读取自动跟着变回"只有 Buying tab 才有 Notes 列/
+showNotes:true"。
+
+你说会先在真实原型(这几个 fragment)这边确认这个改动没问题,之后再回头
+同步改 Claude Design 里 ACV Auctions DS 的 Offers page 那份 Notes 实现
+(那份是 2026-12-21 当天才刚照搬过去的,目前还是 2026-12-19 的"两个 tab
+都显示"版本,还没有跟着这次撤销改)。

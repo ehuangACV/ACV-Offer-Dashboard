@@ -799,15 +799,17 @@ const tabs = computed(() => ({
 // isMultiDealer 的地方。
 const effectiveMultiDealer = computed(() => props.isMultiDealer && activeMainTab.value === 'selling')
 
-// 2026-12-17 新增,配合 Notes 功能:当时照抄 Frank 原型的 OFFERS_SELL_
+// 2026-12-17 新增,配合 Notes 功能:照抄 Frank 原型的 OFFERS_SELL_
 // NOTES=false,Selling tab 完全没有 Notes 相关的列/图标/功能。
-// 2026-12-19 按你的反馈("只做了 buying side,selling 都没有,补上")
-// 改成两个 tab 都显示——不再跟 activeMainTab 挂钩,Notes 现在是 Buying/
-// Selling 共用的功能,不是 Frank 原型里那个只给 Buying 用的版本。保留
-// 这个 computed(而不是直接删掉改成字面量 true)是因为 OfferTableHeader/
-// OfferTableRow/OfferCard/InformationDialog 都是通过这一个值算出来的
-// showNotes prop 拿到结果,改这一处就全部生效,不用逐个组件改。
-const showNotesValue = computed(() => true)
+// 2026-12-19 按你当时的反馈("只做了 buying side,selling 都没有,补上")
+// 改成两个 tab 都显示过一段时间。
+// 2026-12-22 按你的反馈("之前犯错了,原来 seller side 是没有 notes 的")
+// 改回来:Notes 只在 Buying tab 显示,Selling 完全没有,跟 Frank 原型
+// OFFERS_SELL_NOTES=false 的行为一致,2026-12-19 那次改动是误改。保留这个
+// computed(而不是直接写字面量)是因为 OfferTableHeader/OfferTableRow/
+// OfferCard/InformationDialog 都是通过这一个值算出来的 showNotes prop 拿到
+// 结果,改这一处就全部生效,不用逐个组件改。
+const showNotesValue = computed(() => activeMainTab.value !== 'selling')
 
 // 2026-09-08(第三次)按你的要求新增:table view 表头+所有数据行共享的
 // grid 列宽定义,细节和为什么要改成 CSS Grid 见下面
