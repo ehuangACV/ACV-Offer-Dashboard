@@ -5,8 +5,8 @@
   group: 导航与筛选 (Nav & Filters)
   order: 20
   description: >
-    Buying / Selling 切换 tab,每个 tab 右侧带数量圆点徽标,选中态有橙色
-    底部指示条。
+    Buying / Selling 切换 tab,每个 tab 右侧带数量圆点徽标,选中态有蓝色
+    底部指示条(2026-12-18 之前是橙色,见下面 status 新增条目)。
   path: fragments/OfferTabs/OfferTabs.vue
   source_of_truth: >
     Figma 文件 "Offers - Negotiation" (fileKey 4z7FK34Fgit7Fi9UxZu0za),
@@ -49,6 +49,24 @@
     加了 `box-sizing:border-box` 让这条线占用组件本来就有的高度,不会
     多出1px 把 OfferDashboard 里已经核实过的"Tabs→搜索框 24px"这类间距
     顶下去。颜色/位置/覆盖范围和之前完全一样,只是实现机制换了。
+
+    [2026-12-18 按你给的新参考改成蓝色方案] 新参考是另一个 Figma 文件
+    "Q3-Audit-References"(fileKey emuSy6PsGK4Oaejtyzx1cE),节点 38:3846
+    页面里的 Buying/Selling tab(节点 38:4059/38:4060)。get_design_context
+    核实的数值和上面这套橙色方案不是同一次设计,是真正不同的颜色体系:
+    - Buying(选中态):**没有背景色块**(不再是 #FEF9F6 的 pill),文字色
+      #00558C(var(--text/brand-2nd)),底部指示条改成 2px 实色 #00558C
+      (这个蓝和 InformationDialog 的 Notes 图标颜色是同一个值,见该组件
+      notes.md)。
+    - Selling(未选中态):文字色从 #757575 改成 #55575C
+      (var(--text/secondary),这次参考文件给的具体 token)。
+    - 数量徽标:不再跟着选中状态变色(之前选中态 #F26522/未选中态
+      #D1D3D6),两个 tab 现在统一用 #FF5449(var(--background---system/
+      alt/danger),和 NoteDialog 红点同一个值)背景 + 白字。
+    桌面版(`.offer-tabs__tab`/`--selected`/`__count`/`__indicator`)按上面
+    数值改了;mobile 变体(`.offer-tabs--mobile` 那一段,#004E7D 文字/
+    指示条,来自另一个已核实的 Figma mobile 节点 7765:16901)这次没有动——
+    你给的截图是桌面版布局,没有要求改 mobile,维持原样。
   ═══════════════════════════════════════════════════════════
 -->
 <template>
@@ -147,14 +165,11 @@ defineEmits(['select'])
   font-weight: 400;
   line-height: 24px;
   letter-spacing: 0.15px;
-  color: #757575;
+  color: #55575C;
 }
 
 .offer-tabs__tab--selected {
-  background: #FEF9F6;
-  border-radius: 8px;
-  color: #F26522;
-  font-weight: 500;
+  color: #00558C;
 }
 
 .offer-tabs__count {
@@ -165,17 +180,12 @@ defineEmits(['select'])
   height: 22px;
   padding: 0 6px;
   border-radius: 99px;
-  background: #D1D3D6;
-  color: #55575C;
+  background: #FF5449;
+  color: #FFFFFF;
   font-family: 'Inter', 'Roboto', sans-serif;
   font-weight: 700;
   font-size: 12px;
   line-height: 18px;
-}
-
-.offer-tabs__tab--selected .offer-tabs__count {
-  background: #F26522;
-  color: #FFFFFF;
 }
 
 .offer-tabs__indicator {
@@ -185,7 +195,7 @@ defineEmits(['select'])
   bottom: 0;
   height: 2px;
   border-radius: 4px 4px 0 0;
-  background: #F26522;
+  background: #00558C;
 }
 
 /* 2026-09-11 mobile 变体(Figma node 7765:16901,"size: Small")——两个

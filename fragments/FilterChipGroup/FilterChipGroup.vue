@@ -71,6 +71,21 @@
     dealership 之后,数量应该跟着筛选结果变,不能还是全量的数字"这个
     问题的实际修复在 OfferDashboard(见其 notes.md),这里只负责"数量是
     0 时怎么显示",不负责数量怎么算出来。
+
+    【2026-12-15 按新 Figma 参照更新配色】你给了新节点("Q3 Audit
+    References" 文件 emuSy6PsGK4Oaejtyzx1cE,node 269:3048,"Preset
+    Filters"),get_design_context 核实:未选中态边框/文字从
+    #212121/#212121 改成 #8D9199(border/strong)/#0E0E0F(text/
+    primary);选中态从 #F0F8FF/#0061A5 改成 #E6F6FC(background/
+    selected)/#00558C(text/brand-2nd)——正好和 Dealership 按钮已经在用
+    的 .filter-chip--dealer-active 同一套配色。disabled(数量0)态按你
+    的要求保持原样不动(仍是 #8D9199/#8D9199),不跟着未选中态一起改边
+    框色,否则会和"未选中·启用"撞边框色,只能靠文字深浅区分。
+    这个新参照里选中态其实还带了 check icon + 独立的蓝底白字数量徽标
+    (#1A78C4 底/#F7F7F8 字,不随选中/未选中变色),取代了现在内联的
+    "(N)" 文字,"Selected: More than One" 时文案会变成 "{label} +N"。
+    按你的要求这次只同步颜色,数量显示逻辑(内联 "(N)")维持现状不变,
+    没有加 check icon 和徽标。
   ═══════════════════════════════════════════════════════════
 -->
 <template>
@@ -115,10 +130,14 @@
          notes.md。 -->
     <template v-if="!mobile">
       <button type="button" class="filter-chip" :disabled="negotiationCount === 0" :class="{ 'filter-chip--selected': negotiationSelectedLocal }" @click="negotiationSelectedLocal = !negotiationSelectedLocal">
-        In negotiation{{ negotiationCount ? ` (${negotiationCount})` : '' }}
+        <svg v-if="negotiationSelectedLocal" class="filter-chip__check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.24548 12.334L3.26321 9.35172C2.92802 9.01654 2.38657 9.01654 2.05139 9.35172C1.7162 9.68691 1.7162 10.2284 2.05139 10.5635L5.64387 14.156C5.97905 14.4912 6.5205 14.4912 6.85568 14.156L15.9486 5.06309C16.2838 4.72791 16.2838 4.18646 15.9486 3.85128C15.6134 3.51609 15.072 3.51609 14.7368 3.85128L6.24548 12.334Z" fill="currentColor"/></svg>
+        In negotiation
+        <span v-if="negotiationCount" class="filter-chip__badge">{{ negotiationCount }}</span>
       </button>
       <button type="button" class="filter-chip" :disabled="makeOfferCount === 0" :class="{ 'filter-chip--selected': makeOfferSelectedLocal }" @click="makeOfferSelectedLocal = !makeOfferSelectedLocal">
-        Make Offer{{ makeOfferCount ? ` (${makeOfferCount})` : '' }}
+        <svg v-if="makeOfferSelectedLocal" class="filter-chip__check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.24548 12.334L3.26321 9.35172C2.92802 9.01654 2.38657 9.01654 2.05139 9.35172C1.7162 9.68691 1.7162 10.2284 2.05139 10.5635L5.64387 14.156C5.97905 14.4912 6.5205 14.4912 6.85568 14.156L15.9486 5.06309C16.2838 4.72791 16.2838 4.18646 15.9486 3.85128C15.6134 3.51609 15.072 3.51609 14.7368 3.85128L6.24548 12.334Z" fill="currentColor"/></svg>
+        Make Offer
+        <span v-if="makeOfferCount" class="filter-chip__badge">{{ makeOfferCount }}</span>
       </button>
     </template>
 
@@ -134,16 +153,24 @@
 
     <!-- New/Received/Sent/Declined 互斥单选,来自 Figma 节点自带的设计标注 -->
     <button type="button" class="filter-chip" :disabled="newCount === 0" :class="{ 'filter-chip--selected': singleSelected === 'new' }" @click="toggleSingleSelect('new')">
-      New{{ newCount ? ` (${newCount})` : '' }}
+      <svg v-if="singleSelected === 'new'" class="filter-chip__check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.24548 12.334L3.26321 9.35172C2.92802 9.01654 2.38657 9.01654 2.05139 9.35172C1.7162 9.68691 1.7162 10.2284 2.05139 10.5635L5.64387 14.156C5.97905 14.4912 6.5205 14.4912 6.85568 14.156L15.9486 5.06309C16.2838 4.72791 16.2838 4.18646 15.9486 3.85128C15.6134 3.51609 15.072 3.51609 14.7368 3.85128L6.24548 12.334Z" fill="currentColor"/></svg>
+      New
+      <span v-if="newCount" class="filter-chip__badge">{{ newCount }}</span>
     </button>
     <button type="button" class="filter-chip" :disabled="receivedCount === 0" :class="{ 'filter-chip--selected': singleSelected === 'received' }" @click="toggleSingleSelect('received')">
-      Received{{ receivedCount ? ` (${receivedCount})` : '' }}
+      <svg v-if="singleSelected === 'received'" class="filter-chip__check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.24548 12.334L3.26321 9.35172C2.92802 9.01654 2.38657 9.01654 2.05139 9.35172C1.7162 9.68691 1.7162 10.2284 2.05139 10.5635L5.64387 14.156C5.97905 14.4912 6.5205 14.4912 6.85568 14.156L15.9486 5.06309C16.2838 4.72791 16.2838 4.18646 15.9486 3.85128C15.6134 3.51609 15.072 3.51609 14.7368 3.85128L6.24548 12.334Z" fill="currentColor"/></svg>
+      Received
+      <span v-if="receivedCount" class="filter-chip__badge">{{ receivedCount }}</span>
     </button>
     <button type="button" class="filter-chip" :disabled="sentCount === 0" :class="{ 'filter-chip--selected': singleSelected === 'sent' }" @click="toggleSingleSelect('sent')">
-      Sent{{ sentCount ? ` (${sentCount})` : '' }}
+      <svg v-if="singleSelected === 'sent'" class="filter-chip__check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.24548 12.334L3.26321 9.35172C2.92802 9.01654 2.38657 9.01654 2.05139 9.35172C1.7162 9.68691 1.7162 10.2284 2.05139 10.5635L5.64387 14.156C5.97905 14.4912 6.5205 14.4912 6.85568 14.156L15.9486 5.06309C16.2838 4.72791 16.2838 4.18646 15.9486 3.85128C15.6134 3.51609 15.072 3.51609 14.7368 3.85128L6.24548 12.334Z" fill="currentColor"/></svg>
+      Sent
+      <span v-if="sentCount" class="filter-chip__badge">{{ sentCount }}</span>
     </button>
     <button v-if="showDeclined" type="button" class="filter-chip" :disabled="declinedCount === 0" :class="{ 'filter-chip--selected': singleSelected === 'declined' }" @click="toggleSingleSelect('declined')">
-      Declined{{ declinedCount ? ` (${declinedCount})` : '' }}
+      <svg v-if="singleSelected === 'declined'" class="filter-chip__check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.24548 12.334L3.26321 9.35172C2.92802 9.01654 2.38657 9.01654 2.05139 9.35172C1.7162 9.68691 1.7162 10.2284 2.05139 10.5635L5.64387 14.156C5.97905 14.4912 6.5205 14.4912 6.85568 14.156L15.9486 5.06309C16.2838 4.72791 16.2838 4.18646 15.9486 3.85128C15.6134 3.51609 15.072 3.51609 14.7368 3.85128L6.24548 12.334Z" fill="currentColor"/></svg>
+      Declined
+      <span v-if="declinedCount" class="filter-chip__badge">{{ declinedCount }}</span>
     </button>
 
     <!-- 2026-09-12 按你给的 Figma mobile 节点(7773:45581)——mobile 上
@@ -314,11 +341,11 @@ watch([negotiationSelectedLocal, makeOfferSelectedLocal, singleSelected], () => 
   justify-content: center;
   gap: 8px;
   height: 32px;
-  padding: 6px 16px;
+  padding: 6px 8px 6px 16px;
   border-radius: 8px;
-  border: 1px solid #212121;
+  border: 1px solid #8D9199;
   background: #FFFFFF;
-  color: #212121;
+  color: #0E0E0F;
   font-size: 14px;
   font-weight: 400;
   line-height: 21px;
@@ -369,13 +396,47 @@ watch([negotiationSelectedLocal, makeOfferSelectedLocal, singleSelected], () => 
   cursor: not-allowed;
 }
 
-/* 选中态 —— 来自 Figma node 6847:49600("In negotiation" chip 的选中
-   实例,hidden=false),其余 chip 的选中态套用同一套配色(推断,未逐个
-   核实,见 METADATA status) */
+/* 2026-12-15 按你给的新 Figma 参照("Q3 Audit References" 文件,节点
+   269:3048,"Preset Filters")更新:未选中态边框/文字从 #212121/#212121
+   改成 #8D9199/#0E0E0F,选中态从 #F0F8FF/#0061A5 改成 #E6F6FC/#00558C
+   ——正好跟 Dealership 按钮已经在用的 .filter-chip--dealer-active 同一套
+   配色。disabled 态按你的要求保持不动(仍是 #8D9199/#8D9199),不跟着
+   未选中态的新边框色统一,免得 disabled 和"未选中·启用"只能靠文字深浅
+   区分。
+
+   【同日,第二次】你确认要把剩下两处也补上:选中态的 ✓ check icon,
+   以及把内联 "(N)" 文字换成独立的圆形数量徽标。"+N" 文案(新稿里
+   "Selected: More than One" 那个变体)按你的要求不做。check icon 的
+   真实 SVG 路径是从同一个 Figma 节点下载的(node
+   I269:2974;18612:7680;10851:20437),不是手画的;用 fill="currentColor"
+   继承 .filter-chip--selected 的文字色 #00558C,不单独硬编码颜色。徽标
+   颜色固定 #1A78C4 底/#F7F7F8 字,不随选中/未选中变化(见下面
+   .filter-chip__badge),这点跟 Figma 核实过的数值一致,不是因为"懒得
+   做两套颜色"。Dealership 按钮本身用的是下拉箭头/关闭×,不是这里的
+   check+徽标,没有改动。 */
 .filter-chip--selected {
-  background: #F0F8FF;
-  border-color: #0061A5;
-  color: #0061A5;
+  background: #E6F6FC;
+  border-color: #00558C;
+  color: #00558C;
+  padding-left: 8px;
+}
+
+.filter-chip__check {
+  flex-shrink: 0;
+}
+
+.filter-chip__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 2px 5px;
+  border-radius: 60px;
+  background: #1A78C4;
+  color: #F7F7F8;
+  font-size: 10px;
+  line-height: 11px;
+  letter-spacing: 0.4px;
 }
 
 .filter-chip-group__divider {

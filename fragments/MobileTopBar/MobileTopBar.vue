@@ -37,6 +37,16 @@
       </svg>
     </button>
     <span class="mobile-top-bar__title">{{ title }}</span>
+    <!-- 2026-12-17 新增,配合 InformationDialog 的 mobile 变体要在这个
+         顶部条右侧放一个 Notes 图标(细节见 fragments/NoteDialog/
+         notes.md、InformationDialog/notes.md)。默认插槽为空时不渲染
+         任何东西,不影响 OfferDashboard 自己最外层用这个组件的既有样子
+         (那边从来不传任何插槽内容)。绝对定位贴右,跟左边
+         `.mobile-top-bar__back` 贴左是同一个道理,不占正常流宽度,标题
+         才能一直按整行居中。 -->
+    <div v-if="$slots.actions" class="mobile-top-bar__actions">
+      <slot name="actions" />
+    </div>
   </div>
 </template>
 
@@ -88,5 +98,14 @@ defineEmits(['back'])
   line-height: 30px;
   letter-spacing: 0.15px;
   color: #545454;
+}
+
+.mobile-top-bar__actions {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
 }
 </style>

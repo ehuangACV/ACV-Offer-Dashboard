@@ -298,6 +298,8 @@
           @next-deal="handleCardNext(i)"
           @remove-from-list="handleRemoveFromList(card.auctionId)"
           @viewed="markSeen(card.auctionId)"
+          @save-note="handleSaveNote(card.auctionId, $event)"
+          @delete-note="handleDeleteNote(card.auctionId)"
         />
         <p v-if="visibleRows.length === 0" class="offer-dashboard__empty">
           No vehicles match the current filters.
@@ -311,8 +313,16 @@
   <template v-else>
     <AppHeader v-bind="header" :has-new-offers="hasAnyNewDeal" />
 
+    <!-- 2026-12-18 按你给的新参考(Figma 文件 "Q3-Audit-References"
+         fileKey emuSy6PsGK4Oaejtyzx1cE,节点 38:3846/38:3857)改成一行加粗
+         标题"Offers & Negotiation",不再是"My ACV > Offers"这种面包屑——
+         这个参考页面本身就没有面包屑,直接是加粗大标题。只改这个页面
+         (OfferDashboard.vue)渲染的内容,Breadcrumb.vue 这个组件本身没删,
+         它在 Playground 里（order 11）还是独立的一个展示页,保留给别的
+         页面将来可能复用。字号/字重/颜色取自该节点文案 38:3857:Roboto
+         Bold 24px/36,颜色纯黑 #000000(Heading/h5/bold token)。 -->
     <div class="offer-dashboard__breadcrumb-row">
-      <Breadcrumb crumbs="My ACV,Offers" />
+      <h1 class="offer-dashboard__page-title">Offers &amp; Negotiation</h1>
     </div>
 
     <div class="offer-dashboard__body">
@@ -376,7 +386,7 @@
                  每一列按 grid-template-columns 里的 fr 比例一起变宽,不
                  影响上面的 ResultsToolbar/下面的底部 Pagination。 -->
             <div ref="tableScrollRef" class="offer-dashboard__table-scroll" :style="{ gridTemplateColumns: tableGridColumns }" @scroll="handleTableScroll">
-              <OfferTableHeader grid-layout :is-multi-dealer="effectiveMultiDealer" :sort-column="sortColumn" :viewer-role="viewerRoleValue" @sort="sortColumn = $event" />
+              <OfferTableHeader grid-layout :is-multi-dealer="effectiveMultiDealer" :sort-column="sortColumn" :viewer-role="viewerRoleValue" :show-notes="showNotesValue" @sort="sortColumn = $event" />
 
               <OfferTableRow
                 v-for="(row, i) in rowsWithDealerMode"
@@ -391,6 +401,8 @@
                 @next-deal="handleTableNext(i)"
                 @remove-from-list="handleRemoveFromList(row.auctionId)"
                 @viewed="markSeen(row.auctionId)"
+                @save-note="handleSaveNote(row.auctionId, $event)"
+                @delete-note="handleDeleteNote(row.auctionId)"
               />
             </div>
             <p v-if="visibleRows.length === 0" class="offer-dashboard__empty">
@@ -447,6 +459,8 @@
                 @next-deal="handleCardNext(i)"
                 @remove-from-list="handleRemoveFromList(card.auctionId)"
                 @viewed="markSeen(card.auctionId)"
+                @save-note="handleSaveNote(card.auctionId, $event)"
+                @delete-note="handleDeleteNote(card.auctionId)"
               />
             </div>
             <p v-if="visibleRows.length === 0" class="offer-dashboard__empty">
@@ -463,7 +477,6 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, inject } from 'vue'
 import AppHeader from '../AppHeader/AppHeader.vue'
-import Breadcrumb from '../Breadcrumb/Breadcrumb.vue'
 import SidebarNav from '../SidebarNav/SidebarNav.vue'
 import OfferTabs from '../OfferTabs/OfferTabs.vue'
 import SearchInput from '../SearchInput/SearchInput.vue'
@@ -786,6 +799,16 @@ const tabs = computed(() => ({
 // isMultiDealer 的地方。
 const effectiveMultiDealer = computed(() => props.isMultiDealer && activeMainTab.value === 'selling')
 
+// 2026-12-17 新增,配合 Notes 功能:当时照抄 Frank 原型的 OFFERS_SELL_
+// NOTES=false,Selling tab 完全没有 Notes 相关的列/图标/功能。
+// 2026-12-19 按你的反馈("只做了 buying side,selling 都没有,补上")
+// 改成两个 tab 都显示——不再跟 activeMainTab 挂钩,Notes 现在是 Buying/
+// Selling 共用的功能,不是 Frank 原型里那个只给 Buying 用的版本。保留
+// 这个 computed(而不是直接删掉改成字面量 true)是因为 OfferTableHeader/
+// OfferTableRow/OfferCard/InformationDialog 都是通过这一个值算出来的
+// showNotes prop 拿到结果,改这一处就全部生效,不用逐个组件改。
+const showNotesValue = computed(() => true)
+
 // 2026-09-08(第三次)按你的要求新增:table view 表头+所有数据行共享的
 // grid 列宽定义,细节和为什么要改成 CSS Grid 见下面
 // `.offer-dashboard__table-scroll` CSS 注释和 notes.md 同名条目。每一列
@@ -836,7 +859,7 @@ const effectiveMultiDealer = computed(() => props.isMultiDealer && activeMainTab
 // 2026-09-08(第十三次)按你的要求再加12px(102/97/105)。
 const tableGridColumns = computed(() => {
   const dealerWidth = effectiveMultiDealer.value ? 176 : 116
-  return [
+  const columns = [
     'minmax(80px,80fr)',
     `minmax(${dealerWidth}px,${dealerWidth}fr)`,
     'minmax(176px,176fr)',
@@ -845,7 +868,15 @@ const tableGridColumns = computed(() => {
     'minmax(97px,97fr)',
     'minmax(105px,105fr)',
     'minmax(217px,217fr)'
-  ].join(' ')
+  ]
+  // 2026-12-17 新增:Notes 列固定64px,不跟着宽屏变宽(图标按钮本身就是
+  // 固定尺寸,变宽没有意义)——跟 OfferTableHeader.vue 的
+  // `.offer-table-header__cell--notes` 用的是同一个64px数值。只有
+  // showNotesValue 为真(Buying tab)才加这一列,和 OfferTableHeader/
+  // OfferTableRow 里 `v-if="showNotes"` 是同一个判断条件,保证列数和
+  // 单元格数始终对得上。
+  if (showNotesValue.value) columns.push('64px')
+  return columns.join(' ')
 })
 
 // [2026-08 按你的要求更正] 之前这几个数字故意不跟着 dealerFilter/
@@ -957,6 +988,22 @@ function handleClearFilters() {
 const removedAuctionIds = ref([])
 function handleRemoveFromList(auctionId) {
   removedAuctionIds.value = [...removedAuctionIds.value, auctionId]
+}
+
+// 2026-12-17 新增,配合 OfferTableRow/OfferCard 的 Notes 功能(来源是
+// Frank 同事的原型,不是 Figma,细节见 fragments/NoteDialog/notes.md)。
+// 按 auctionId 存一条 note 文字,MVP 范围一个 offer 只能有一条——跟
+// removedAuctionIds/seenAuctionIds 同一个道理,只是 session 内的本地
+// 状态,不是真的改了 mock 数据。用整体替换(不是直接改 ref 内部对象的
+// 某个 key)让 ref 的变化能被 Vue 侦测到。
+const notesByAuctionId = ref({})
+function handleSaveNote(auctionId, text) {
+  notesByAuctionId.value = { ...notesByAuctionId.value, [auctionId]: text }
+}
+function handleDeleteNote(auctionId) {
+  var next = { ...notesByAuctionId.value }
+  delete next[auctionId]
+  notesByAuctionId.value = next
 }
 
 // 2026-09-02 新增,按你的要求:点 VDP 图片链接、或打开 InformationDialog
@@ -1172,7 +1219,12 @@ const rowsWithDealerMode = computed(() =>
     ...row,
     isMultiDealer: effectiveMultiDealer.value,
     viewerRole: viewerRoleValue.value,
-    statusNew: isRowNew(row)
+    statusNew: isRowNew(row),
+    // 2026-12-17 新增,配合 Notes 功能:note 文字来自 notesByAuctionId 这个
+    // session 内本地状态(不是 mock 数据自带的字段),showNotes 跟着
+    // showNotesValue(Buying tab 专属)走。
+    note: notesByAuctionId.value[row.auctionId] || '',
+    showNotes: showNotesValue.value
   }))
 )
 
@@ -1406,7 +1458,10 @@ const rowsAsCards = computed(() => {
       reservePrice: row.reservePrice,
       acvEstimate: row.acvEstimate,
       reportUrl: row.reportUrl,
-      history: row.history
+      history: row.history,
+      // 2026-12-17 新增,同上面 rowsWithDealerMode 的 note/showNotes 注释
+      note: notesByAuctionId.value[row.auctionId] || '',
+      showNotes: showNotesValue.value
     }
   })
 })
@@ -1466,6 +1521,17 @@ const cardGridStyle = computed(() =>
    (margin-left,这一段你没要求改成响应式,保持固定)+260(sidebar宽度),
    后面 clamp(24px,...,100px) 是响应式的那一段,和下面
    .offer-dashboard__content 的 padding-left 用的是同一个表达式。 */
+/* 2026-12-18 新增,配合上面模板把 Breadcrumb 换成加粗标题,细节见模板
+   同一处注释。 */
+.offer-dashboard__page-title {
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 36px;
+  color: #000000;
+}
+
 .offer-dashboard__breadcrumb-row {
   padding: 32px 0 14px 0;
   padding-left: calc(284px + clamp(24px, calc(24px + (100cqw - 1422px) * 0.159), 100px));

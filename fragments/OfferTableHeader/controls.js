@@ -13,5 +13,10 @@ export default {
       { value: 'time-remaining', label: 'Time Remaining' }
     ],
     default: ''
+  },
+  showNotes: {
+    type: 'boolean',
+    label: 'Show Notes column (showNotes, Buying tab only)',
+    default: true
   }
 }

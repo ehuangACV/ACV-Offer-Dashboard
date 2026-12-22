@@ -78,5 +78,15 @@ export default {
     type: 'text',
     label: 'Update column date (updateDate)',
     default: 'Today, 08:45 AM'
+  },
+  note: {
+    type: 'text',
+    label: 'Existing note text, empty = no note (note)',
+    default: ''
+  },
+  showNotes: {
+    type: 'boolean',
+    label: 'Show Notes column (showNotes, Buying tab only)',
+    default: true
   }
 }

@@ -368,6 +368,7 @@
   .mobile-top-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; height: 56px; background: #FAFAFA; border-bottom: 1px solid #DCDFE8; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
   .mobile-top-bar__back { position: absolute; left: 16px; top: 16px; display: inline-flex; width: 24px; height: 24px; padding: 0; border: none; background: none; cursor: pointer; }
   .mobile-top-bar__title { flex: 1; text-align: center; font-size: 20px; font-weight: 500; line-height: 30px; letter-spacing: 0.15px; color: #545454; }
+  .mobile-top-bar__actions { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; }
 
   /* -- MobileBottomNav (2026-09-11 新增) -- */
   .mobile-bottom-nav { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; height: 56px; background: #FAFAFA; border-top: 1px solid #DCDFE8; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
@@ -380,11 +381,10 @@
      div 实际渲染基本看不见(抗锯齿掉了),改成 border-bottom(标准稳妥
      做法)+ box-sizing:border-box(不多占1px,不影响已核实的间距) */
   .offer-tabs { position: relative; display: flex; align-items: stretch; font-family: 'Roboto', sans-serif; border-bottom: 1px solid #DCDFE8; box-sizing: border-box; }
-  .offer-tabs__tab { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; border: none; background: none; cursor: pointer; padding: 10px 16px 5px; font-size: 16px; font-weight: 400; line-height: 24px; letter-spacing: 0.15px; color: #757575; }
-  .offer-tabs__tab--selected { background: #FEF9F6; border-radius: 8px; color: #F26522; font-weight: 500; }
-  .offer-tabs__count { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #D1D3D6; color: #55575C; font-family: 'Inter', 'Roboto', sans-serif; font-weight: 700; font-size: 12px; line-height: 18px; }
-  .offer-tabs__tab--selected .offer-tabs__count { background: #F26522; color: #FFFFFF; }
-  .offer-tabs__indicator { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 4px 4px 0 0; background: #F26522; }
+  .offer-tabs__tab { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; border: none; background: none; cursor: pointer; padding: 10px 16px 5px; font-size: 16px; font-weight: 400; line-height: 24px; letter-spacing: 0.15px; color: #55575C; }
+  .offer-tabs__tab--selected { color: #00558C; }
+  .offer-tabs__count { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #FF5449; color: #FFFFFF; font-family: 'Inter', 'Roboto', sans-serif; font-weight: 700; font-size: 12px; line-height: 18px; }
+  .offer-tabs__indicator { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 4px 4px 0 0; background: #00558C; }
   /* -- OfferTabs mobile variant (2026-09-11) -- */
   .offer-tabs--mobile .offer-tabs__tab { flex: 1; padding: 9px 16px 8px; font-size: 14px; letter-spacing: 0.1px; }
   .offer-tabs--mobile .offer-tabs__tab--selected { background: none; border-radius: 0; color: #004E7D; }
@@ -400,10 +400,13 @@
 
   /* -- FilterChipGroup -- */
   .filter-chip-group { display: flex; align-items: center; gap: 8px; font-family: 'Roboto', sans-serif; flex-wrap: wrap; }
-  .filter-chip { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 6px 16px; border-radius: 8px; border: 1px solid #212121; background: #FFFFFF; color: #212121; font-size: 14px; font-weight: 400; line-height: 21px; letter-spacing: 0.25px; cursor: pointer; white-space: nowrap; }
+  .filter-chip { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 6px 8px 6px 16px; border-radius: 8px; border: 1px solid #8D9199; background: #FFFFFF; color: #0E0E0F; font-size: 14px; font-weight: 400; line-height: 21px; letter-spacing: 0.25px; cursor: pointer; white-space: nowrap; }
   .filter-chip--dealership { padding-left: 16px; padding-right: 8px; }
   .filter-chip:disabled { border-color: #8D9199; color: #8D9199; cursor: not-allowed; }
-  .filter-chip--selected { background: #F0F8FF; border-color: #0061A5; color: #0061A5; }
+  /* 2026-12-15 按新 Figma 参照(Q3 Audit References,节点 269:3048)更新选中态配色 + check icon + 数量徽标,"+N" 文案按你的要求不做,细节见 FilterChipGroup/notes.md */
+  .filter-chip--selected { background: #E6F6FC; border-color: #00558C; color: #00558C; padding-left: 8px; }
+  .filter-chip__check { flex-shrink: 0; }
+  .filter-chip__badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 2px 5px; border-radius: 60px; background: #1A78C4; color: #F7F7F8; font-size: 10px; line-height: 11px; letter-spacing: 0.4px; }
   /* 2026-08:应用了经销商筛选后,顶替按钮本来的位置(照抄之前独立chip的配色) */
   .filter-chip--dealer-active { background: #E6F6FC; border-color: #00558C; color: #00558C; padding-left: 14px; padding-right: 8px; }
   .filter-chip__dealer-label { white-space: nowrap; }
@@ -474,6 +477,7 @@
   .offer-table-header__cell--sent { flex: 0 0 97px; padding-left: 4px; padding-right: 4px; }
   .offer-table-header__cell--received { flex: 0 0 105px; padding-left: 4px; padding-right: 4px; }
   .offer-table-header__cell--update { flex: 0 0 217px; min-width: 0; }
+  .offer-table-header__cell--notes { flex: 0 0 64px; align-items: center; padding-left: 0; padding-right: 0; }
   .offer-table-header__title-row { display: flex; align-items: center; gap: 4px; }
   .offer-table-header__title { font-size: 14px; font-weight: 500; line-height: 20px; letter-spacing: 0.1px; color: #212121; white-space: nowrap; }
   .offer-table-header__title--two-line { line-height: 20px; }
@@ -523,7 +527,7 @@
   /* 2026-09-02 按 Figma node 1:21166(fileKey 4z7FK34Fgit7Fi9UxZu0za)
      新增:hover 整行时,Update 列的 chips+日期换成小号 CTA 按钮组,细节见
      fragments/OfferTableRow/OfferTableRow.vue 里同名 class 的注释 */
-  .offer-table-row__ctas { display: none; width: 100%; align-items: center; justify-content: flex-end; gap: 8px; }
+  .offer-table-row__ctas { display: none; width: 100%; align-items: center; justify-content: flex-start; gap: 8px; }
   .offer-table-row:hover .offer-table-row__update-default { display: none; }
   .offer-table-row:hover .offer-table-row__ctas { display: flex; }
   .offer-table-row__cta-btn { flex-shrink: 0; padding: 8px 16px; border-radius: 999px; font-family: 'Roboto', sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; white-space: nowrap; cursor: pointer; box-sizing: border-box; }
@@ -532,6 +536,11 @@
   .offer-table-row__cta-btn--grey-outline { border: 1px solid #D1D3D6; background: #FFFFFF; color: #55575C; }
   .offer-table-row__cta-divider { flex-shrink: 0; width: 1px; height: 20px; background: #DCDFE8; }
   .offer-table-row__cta-link { flex-shrink: 0; border: none; background: none; padding: 0; font-family: 'Roboto', sans-serif; font-size: 14px; font-weight: 500; line-height: 20px; color: #0061A5; white-space: nowrap; cursor: pointer; }
+  .offer-table-row__cell--notes { flex: 0 0 64px; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .offer-table-row__note-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: none; border-radius: 50%; background: none; color: #00558C; cursor: pointer; }
+  .offer-table-row__note-btn:hover { background: rgba(73, 69, 79, 0.08); }
+  .offer-table-row__note-btn--has-note .offer-table-row__note-dot { display: block; position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: #FF5449; border: 2px solid #FFFFFF; box-sizing: content-box; }
+  .offer-table-row__note-dot { display: none; }
 
   /* -- StatusChip -- */
   .status-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; font-size: 12px; line-height: 12px; letter-spacing: 0.4px; white-space: nowrap; font-family: 'Roboto', sans-serif; }
@@ -671,6 +680,7 @@
      margin-left,这个保持固定不变)+260(sidebar宽度),后面
      clamp(24px,...,100px)是响应式的那一段,和下面
      .offer-dashboard__content 的 padding-left 用的是同一个表达式。 */
+  .offer-dashboard__page-title { margin: 0; font-family: 'Roboto', sans-serif; font-weight: 700; font-size: 24px; line-height: 36px; color: #000000; }
   .offer-dashboard__breadcrumb-row { padding: 32px 0 14px 0; padding-left: calc(284px + clamp(24px, calc(24px + (100cqw - 1422px) * 0.159), 100px)); margin-right: clamp(24px, calc(24px + (100cqw - 1422px) * 0.159), 100px); }
   .offer-dashboard__body { display: flex; flex: 1; }
   /* 2026-09-08 按你的要求从16px改成24px,这一段(sidebar自己离视口左边
@@ -776,6 +786,9 @@
   .offer-card__image { display: block; position: relative; width: 100%; height: 210px; background: #DCDFE8; flex-shrink: 0; }
   .offer-card__photo { width: 100%; height: 100%; object-fit: cover; display: block; }
   .offer-card__image-badges { position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 6px; }
+  .offer-card__note-btn { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: rgba(33, 33, 33, 0.4); color: #FFFFFF; cursor: pointer; z-index: 1; }
+  .offer-card__note-btn--has-note .offer-card__note-dot { display: block; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #FF5449; border: 2px solid #FFFFFF; box-sizing: content-box; }
+  .offer-card__note-dot { display: none; }
   /* 2026-09-02:图片上的三个徽标(In Negotiation/Make Offer/dealer name)
      抽成了独立组件 ImageBadge,原来这里的 offer-card__type-badge 和
      offer-card__lane-badge 几条规则删掉了,CSS 挪到上面 "-- ImageBadge --"
@@ -844,10 +857,47 @@
   .remove-list-dialog__footer--mobile .remove-list-dialog__remove-btn { width: 100%; height: 48px; }
   .remove-list-dialog__keep-btn { display: flex; align-items: center; justify-content: center; height: 34px; padding: 0 16px; border: none; background: none; font-family: 'Roboto', sans-serif; font-size: 14px; font-weight: 500; letter-spacing: 0.1px; color: #0061A5; white-space: nowrap; cursor: pointer; }
   .remove-list-dialog__remove-btn { display: flex; align-items: center; justify-content: center; height: 46px; padding: 0 20px; border: none; border-radius: 100px; background: #BA1A1A; font-family: 'Roboto', sans-serif; font-size: 14px; font-weight: 500; letter-spacing: 0.1px; color: #FFFFFF; white-space: nowrap; cursor: pointer; }
+
+  /* -- NoteDialog(2026-12-17 新增,来源不是 Figma,细节见
+     fragments/NoteDialog/NoteDialog.vue 文件头 METADATA / notes.md) -- */
+  .note-dialog-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: 40px 16px; box-sizing: border-box; z-index: 1000; }
+  .note-dialog-overlay--mobile { align-items: flex-end; padding: 0; }
+  .note-dialog-inline-shell { display: flex; justify-content: center; padding: 24px 0; }
+  .note-dialog { display: flex; flex-direction: column; width: 480px; flex-shrink: 0; border-radius: 16px; background: #FFFFFF; box-shadow: 0 11px 15px rgba(132, 132, 132, 0.2), 0 9px 46px rgba(132, 132, 132, 0.12), 0 24px 38px rgba(132, 132, 132, 0.14); font-family: 'Roboto', sans-serif; box-sizing: border-box; }
+  .note-dialog--mobile { width: 100%; max-width: 100%; border-radius: 16px 16px 0 0; }
+  .note-dialog__drag-handle { width: 36px; height: 4px; border-radius: 2px; background: #DCDFE8; margin: 10px auto 0; flex-shrink: 0; }
+  .note-dialog__header { display: flex; align-items: center; justify-content: space-between; height: 54px; padding: 0 16px 0 24px; box-sizing: border-box; }
+  .note-dialog__title { font-size: 20px; font-weight: 500; line-height: 30px; letter-spacing: 0.15px; color: #212121; }
+  .note-dialog__header-actions { display: flex; align-items: center; gap: 4px; }
+  .note-dialog__icon-btn { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: none; border-radius: 50%; background: none; color: #212121; cursor: pointer; }
+  .note-dialog__icon-btn:hover { background: rgba(33, 33, 33, 0.08); }
+  .note-dialog__body { padding: 8px 24px 0; }
+  .note-dialog__confirm-text { margin: 8px 0 16px; font-size: 16px; font-weight: 500; line-height: 24px; letter-spacing: 0.15px; color: #545454; }
+  .note-dialog__field { display: block; }
+  .note-dialog__field-label { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 500; letter-spacing: 0.4px; color: #0061A5; }
+  .note-dialog__textarea { display: block; width: 100%; min-height: 96px; max-height: 320px; padding: 8px 0 12px; border: none; border-bottom: 1px solid #DCDFE8; background: #FAFBFC; font-family: 'Roboto', sans-serif; font-size: 14px; line-height: 20px; color: #212121; resize: none; box-sizing: border-box; outline: none; }
+  .note-dialog__textarea:focus { border-bottom: 2px solid #0061A5; }
+  .note-dialog__assistive { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: #757575; }
+  .note-dialog__footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 24px; }
+  .note-dialog__cancel-btn { display: flex; align-items: center; justify-content: center; height: 34px; padding: 0 16px; border: none; background: none; font-family: 'Roboto', sans-serif; font-size: 14px; font-weight: 500; letter-spacing: 0.1px; color: #0061A5; white-space: nowrap; cursor: pointer; }
+  .note-dialog__save-btn { display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 24px; border: none; border-radius: 100px; background: linear-gradient(160deg, #F26522 13.86%, #FC4243 86.14%); color: #FFFFFF; font-family: 'Roboto', sans-serif; font-size: 14px; font-weight: 500; letter-spacing: 0.1px; white-space: nowrap; cursor: pointer; }
+  .note-dialog__save-btn:hover { opacity: 0.9; }
+  .note-dialog__save-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .note-dialog__footer--mobile { flex-direction: column-reverse; align-items: stretch; gap: 8px; padding: 12px 20px 24px; }
+  .note-dialog__footer--mobile .note-dialog__cancel-btn { width: 100%; height: 44px; }
+  .note-dialog__footer--mobile .note-dialog__save-btn { width: 100%; height: 48px; }
+
   .info-dialog { display: flex; flex-direction: column; gap: 14px; width: 520px; flex-shrink: 0; padding: 20px 22px 18px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px #E8E9EB, 0 8px 10px rgba(0, 0, 0, 0.14), 0 3px 14px rgba(0, 0, 0, 0.12), 0 5px 5px rgba(0, 0, 0, 0.20); font-family: 'Roboto', sans-serif; box-sizing: border-box; }
   .info-dialog__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .info-dialog__title { font-size: 20px; font-weight: 500; line-height: 28px; letter-spacing: 0.1px; color: #0E0E0F; }
+  .info-dialog__header-actions { display: flex; align-items: center; flex-shrink: 0; gap: 8px; }
   .info-dialog__close { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: none; background: none; color: #0E0E0F; cursor: pointer; }
+  .info-dialog__note-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: none; background: none; color: #00558C; cursor: pointer; }
+  .info-dialog__note-btn--has-note .info-dialog__note-dot { display: block; position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: #FF5449; border: 2px solid #FFFFFF; box-sizing: content-box; }
+  .info-dialog__note-btn--mobile { width: 40px; height: 40px; border-radius: 50%; }
+  .info-dialog__note-btn--mobile:hover { background: rgba(73, 69, 79, 0.08); }
+  .info-dialog__note-btn--mobile.info-dialog__note-btn--has-note .info-dialog__note-dot { top: 6px; right: 6px; }
+  .info-dialog__note-dot { display: none; }
   .info-dialog__vehicle { position: relative; display: flex; gap: 16px; padding: 14px; border-radius: 4px; background: #F7F7F8; }
   .info-dialog__stage { position: relative; display: inline-flex; }
   .info-dialog__nav { position: absolute; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; border: none; background: none; padding: 0; cursor: pointer; font-family: 'Roboto', sans-serif; }
@@ -1475,6 +1525,7 @@
       '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M19.0005 11H7.83047L12.7105 6.11997C13.1005 5.72997 13.1005 5.08997 12.7105 4.69997C12.3205 4.30997 11.6905 4.30997 11.3005 4.69997L4.71047 11.29C4.32047 11.68 4.32047 12.31 4.71047 12.7L11.3005 19.29C11.6905 19.68 12.3205 19.68 12.7105 19.29C13.1005 18.9 13.1005 18.27 12.7105 17.88L7.83047 13H19.0005C19.5505 13 20.0005 12.55 20.0005 12C20.0005 11.45 19.5505 11 19.0005 11Z" fill="#212121"/></svg>' +
       '</button>' +
       '<span class="mobile-top-bar__title">{{ title }}</span>' +
+      '<div v-if="$slots.actions" class="mobile-top-bar__actions"><slot name="actions"></slot></div>' +
       '</div>',
     setup: function (props) { return toRefs(props); }
   });
@@ -1587,14 +1638,14 @@
       '<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M12.4425 6.22125L9 9.65625L5.5575 6.22125L4.5 7.27875L9 11.7787L13.5 7.27875L12.4425 6.22125Z" fill="#0E0E0F"/></svg></template>' +
       '</button>' +
       '<template v-if="!mobile">' +
-      '<button type="button" class="filter-chip" :disabled="negotiationCount === 0 || negotiationCount === \'0\'" :class="{ \'filter-chip--selected\': negotiationSelectedLocal }" @click="negotiationSelectedLocal = !negotiationSelectedLocal">In negotiation{{ (negotiationCount && negotiationCount !== \'0\') ? \' (\' + negotiationCount + \')\' : \'\' }}</button>' +
-      '<button type="button" class="filter-chip" :disabled="makeOfferCount === 0 || makeOfferCount === \'0\'" :class="{ \'filter-chip--selected\': makeOfferSelectedLocal }" @click="makeOfferSelectedLocal = !makeOfferSelectedLocal">Make Offer{{ (makeOfferCount && makeOfferCount !== \'0\') ? \' (\' + makeOfferCount + \')\' : \'\' }}</button>' +
+      '<button type="button" class="filter-chip" :disabled="negotiationCount === 0 || negotiationCount === \'0\'" :class="{ \'filter-chip--selected\': negotiationSelectedLocal }" @click="negotiationSelectedLocal = !negotiationSelectedLocal"><svg v-if="negotiationSelectedLocal" class="filter-chip__check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.24548 12.334L3.26321 9.35172C2.92802 9.01654 2.38657 9.01654 2.05139 9.35172C1.7162 9.68691 1.7162 10.2284 2.05139 10.5635L5.64387 14.156C5.97905 14.4912 6.5205 14.4912 6.85568 14.156L15.9486 5.06309C16.2838 4.72791 16.2838 4.18646 15.9486 3.85128C15.6134 3.51609 15.072 3.51609 14.7368 3.85128L6.24548 12.334Z" fill="currentColor"/></svg>In negotiation<span v-if="negotiationCount && negotiationCount !== \'0\'" class="filter-chip__badge">{{ negotiationCount }}</span></button>' +
+      '<button type="button" class="filter-chip" :disabled="makeOfferCount === 0 || makeOfferCount === \'0\'" :class="{ \'filter-chip--selected\': makeOfferSelectedLocal }" @click="makeOfferSelectedLocal = !makeOfferSelectedLocal"><svg v-if="makeOfferSelectedLocal" class="filter-chip__check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.24548 12.334L3.26321 9.35172C2.92802 9.01654 2.38657 9.01654 2.05139 9.35172C1.7162 9.68691 1.7162 10.2284 2.05139 10.5635L5.64387 14.156C5.97905 14.4912 6.5205 14.4912 6.85568 14.156L15.9486 5.06309C16.2838 4.72791 16.2838 4.18646 15.9486 3.85128C15.6134 3.51609 15.072 3.51609 14.7368 3.85128L6.24548 12.334Z" fill="currentColor"/></svg>Make Offer<span v-if="makeOfferCount && makeOfferCount !== \'0\'" class="filter-chip__badge">{{ makeOfferCount }}</span></button>' +
       '</template>' +
       '<span v-if="isMultiDealer || !mobile" class="filter-chip-group__divider" aria-hidden="true"></span>' +
-      '<button type="button" class="filter-chip" :disabled="newCount === 0 || newCount === \'0\'" :class="{ \'filter-chip--selected\': singleSelected === \'new\' }" @click="toggleSingleSelect(\'new\')">New{{ (newCount && newCount !== \'0\') ? \' (\' + newCount + \')\' : \'\' }}</button>' +
-      '<button type="button" class="filter-chip" :disabled="receivedCount === 0 || receivedCount === \'0\'" :class="{ \'filter-chip--selected\': singleSelected === \'received\' }" @click="toggleSingleSelect(\'received\')">Received{{ (receivedCount && receivedCount !== \'0\') ? \' (\' + receivedCount + \')\' : \'\' }}</button>' +
-      '<button type="button" class="filter-chip" :disabled="sentCount === 0 || sentCount === \'0\'" :class="{ \'filter-chip--selected\': singleSelected === \'sent\' }" @click="toggleSingleSelect(\'sent\')">Sent{{ (sentCount && sentCount !== \'0\') ? \' (\' + sentCount + \')\' : \'\' }}</button>' +
-      '<button v-if="showDeclined" type="button" class="filter-chip" :disabled="declinedCount === 0 || declinedCount === \'0\'" :class="{ \'filter-chip--selected\': singleSelected === \'declined\' }" @click="toggleSingleSelect(\'declined\')">Declined{{ (declinedCount && declinedCount !== \'0\') ? \' (\' + declinedCount + \')\' : \'\' }}</button>' +
+      '<button type="button" class="filter-chip" :disabled="newCount === 0 || newCount === \'0\'" :class="{ \'filter-chip--selected\': singleSelected === \'new\' }" @click="toggleSingleSelect(\'new\')"><svg v-if="singleSelected === \'new\'" class="filter-chip__check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.24548 12.334L3.26321 9.35172C2.92802 9.01654 2.38657 9.01654 2.05139 9.35172C1.7162 9.68691 1.7162 10.2284 2.05139 10.5635L5.64387 14.156C5.97905 14.4912 6.5205 14.4912 6.85568 14.156L15.9486 5.06309C16.2838 4.72791 16.2838 4.18646 15.9486 3.85128C15.6134 3.51609 15.072 3.51609 14.7368 3.85128L6.24548 12.334Z" fill="currentColor"/></svg>New<span v-if="newCount && newCount !== \'0\'" class="filter-chip__badge">{{ newCount }}</span></button>' +
+      '<button type="button" class="filter-chip" :disabled="receivedCount === 0 || receivedCount === \'0\'" :class="{ \'filter-chip--selected\': singleSelected === \'received\' }" @click="toggleSingleSelect(\'received\')"><svg v-if="singleSelected === \'received\'" class="filter-chip__check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.24548 12.334L3.26321 9.35172C2.92802 9.01654 2.38657 9.01654 2.05139 9.35172C1.7162 9.68691 1.7162 10.2284 2.05139 10.5635L5.64387 14.156C5.97905 14.4912 6.5205 14.4912 6.85568 14.156L15.9486 5.06309C16.2838 4.72791 16.2838 4.18646 15.9486 3.85128C15.6134 3.51609 15.072 3.51609 14.7368 3.85128L6.24548 12.334Z" fill="currentColor"/></svg>Received<span v-if="receivedCount && receivedCount !== \'0\'" class="filter-chip__badge">{{ receivedCount }}</span></button>' +
+      '<button type="button" class="filter-chip" :disabled="sentCount === 0 || sentCount === \'0\'" :class="{ \'filter-chip--selected\': singleSelected === \'sent\' }" @click="toggleSingleSelect(\'sent\')"><svg v-if="singleSelected === \'sent\'" class="filter-chip__check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.24548 12.334L3.26321 9.35172C2.92802 9.01654 2.38657 9.01654 2.05139 9.35172C1.7162 9.68691 1.7162 10.2284 2.05139 10.5635L5.64387 14.156C5.97905 14.4912 6.5205 14.4912 6.85568 14.156L15.9486 5.06309C16.2838 4.72791 16.2838 4.18646 15.9486 3.85128C15.6134 3.51609 15.072 3.51609 14.7368 3.85128L6.24548 12.334Z" fill="currentColor"/></svg>Sent<span v-if="sentCount && sentCount !== \'0\'" class="filter-chip__badge">{{ sentCount }}</span></button>' +
+      '<button v-if="showDeclined" type="button" class="filter-chip" :disabled="declinedCount === 0 || declinedCount === \'0\'" :class="{ \'filter-chip--selected\': singleSelected === \'declined\' }" @click="toggleSingleSelect(\'declined\')"><svg v-if="singleSelected === \'declined\'" class="filter-chip__check" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.24548 12.334L3.26321 9.35172C2.92802 9.01654 2.38657 9.01654 2.05139 9.35172C1.7162 9.68691 1.7162 10.2284 2.05139 10.5635L5.64387 14.156C5.97905 14.4912 6.5205 14.4912 6.85568 14.156L15.9486 5.06309C16.2838 4.72791 16.2838 4.18646 15.9486 3.85128C15.6134 3.51609 15.072 3.51609 14.7368 3.85128L6.24548 12.334Z" fill="currentColor"/></svg>Declined<span v-if="declinedCount && declinedCount !== \'0\'" class="filter-chip__badge">{{ declinedCount }}</span></button>' +
       '<button v-if="!mobile || hasAnyFilterSelected" type="button" class="filter-chip-group__clear" @click="handleClear">Clear</button>' +
       '</div>',
     setup: function (props, { emit, expose }) {
@@ -1772,7 +1823,7 @@
   var OfferTableHeader = defineComponent({
     name: 'OfferTableHeader',
     components: { TypeGuide: TypeGuide },
-    props: { sortColumn: { type: String, default: null }, isMultiDealer: { type: Boolean, default: true }, gridLayout: { type: Boolean, default: false }, viewerRole: { type: String, default: 'seller' } },
+    props: { sortColumn: { type: String, default: null }, isMultiDealer: { type: Boolean, default: true }, gridLayout: { type: Boolean, default: false }, viewerRole: { type: String, default: 'seller' }, showNotes: { type: Boolean, default: true } },
     emits: ['sort'],
     template:
       '<div class="offer-table-header" :class="{ \'offer-table-header--grid\': gridLayout }">' +
@@ -1793,6 +1844,7 @@
       '<div class="offer-table-header__cell offer-table-header__cell--sent"><span class="offer-table-header__title">Sent</span></div>' +
       '<div class="offer-table-header__cell offer-table-header__cell--received"><span class="offer-table-header__title">Received</span></div>' +
       '<div class="offer-table-header__cell offer-table-header__cell--update"><span class="offer-table-header__title">Update</span></div>' +
+      '<div v-if="showNotes" class="offer-table-header__cell offer-table-header__cell--notes"><span class="offer-table-header__title">Notes</span></div>' +
       '</div>',
     setup: function (props) {
       var refs = toRefs(props);
@@ -1944,14 +1996,26 @@
       // (OfferCard 里点 hover 按钮打开)不传这个 prop,默认 false 不受影响
       inline: { type: Boolean, default: false },
       hasPrev: { type: Boolean, default: false },
-      hasNext: { type: Boolean, default: false }
+      hasNext: { type: Boolean, default: false },
+      // 2026-12-17 新增,补上之前漏掉的 Manage Offer 弹窗 header 里的
+      // Notes 图标入口,细节见真实文件 fragments/InformationDialog/
+      // InformationDialog.vue 同名 prop 注释。
+      note: { type: String, default: '' },
+      showNotes: { type: Boolean, default: true }
     },
-    emits: ['update:modelValue', 'close', 'decline', 'accept', 'send-counter', 'send-offer', 'prev', 'next'],
+    emits: ['update:modelValue', 'close', 'decline', 'accept', 'send-counter', 'send-offer', 'prev', 'next', 'open-note'],
     template:
       '<teleport to="body" :disabled="inline">' +
       '<template v-if="modelValue">' +
       '<div v-if="mobile" :class="[\'info-dialog-mobile\', { \'info-dialog-mobile--overlay\': !inline }]" :style="mobileOverlayStyle">' +
-      '<MobileTopBar :title="vehicleTitle" @back="handleClose" />' +
+      '<MobileTopBar :title="vehicleTitle" @back="handleClose">' +
+      '<template v-if="showNotes" #actions>' +
+      '<button type="button" class="info-dialog__note-btn info-dialog__note-btn--mobile" :class="{ \'info-dialog__note-btn--has-note\': !!note }" :aria-label="note ? \'View note\' : \'Add note\'" @click="$emit(\'open-note\')">' +
+      '<svg width="22" height="22" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M200-200h360v-200h200v-360H200v560Zm0 80q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v400L600-120H200Zm80-280v-80h200v80H280Zm0-160v-80h400v80H280Zm-80 360v-560 560Z"/></svg>' +
+      '<span v-if="note" class="info-dialog__note-dot" aria-hidden="true"></span>' +
+      '</button>' +
+      '</template>' +
+      '</MobileTopBar>' +
       '<div class="info-dialog-mobile__tabs">' +
       '<button type="button" class="info-dialog-mobile__tab" :class="{ \'info-dialog-mobile__tab--active\': mobileActiveTab === \'history\' }" @click="mobileActiveTab = \'history\'">Negotiation History</button>' +
       '<button type="button" class="info-dialog-mobile__tab" :class="{ \'info-dialog-mobile__tab--active\': mobileActiveTab === \'info\' }" @click="mobileActiveTab = \'info\'">Info</button>' +
@@ -2002,9 +2066,15 @@
       '<div class="info-dialog__stage">' +
       '<div class="info-dialog" role="dialog" aria-label="Information">' +
       '<div class="info-dialog__header"><span class="info-dialog__title">Information</span>' +
+      '<div class="info-dialog__header-actions">' +
+      '<button v-if="showNotes" type="button" class="info-dialog__note-btn" :class="{ \'info-dialog__note-btn--has-note\': !!note }" :aria-label="note ? \'View note\' : \'Add note\'" @click="$emit(\'open-note\')">' +
+      '<svg width="20" height="20" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M200-200h360v-200h200v-360H200v560Zm0 80q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v400L600-120H200Zm80-280v-80h200v80H280Zm0-160v-80h400v80H280Zm-80 360v-560 560Z"/></svg>' +
+      '<span v-if="note" class="info-dialog__note-dot" aria-hidden="true"></span>' +
+      '</button>' +
       '<button type="button" class="info-dialog__close" aria-label="Close" @click="handleClose">' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" /></svg>' +
-      '</button></div>' +
+      '</button>' +
+      '</div></div>' +
       '<div class="info-dialog__vehicle">' +
       '<div class="info-dialog__vehicle-photo"><img v-if="photoUrl" :src="photoUrl" alt=""></div>' +
       '<div class="info-dialog__vehicle-text">' +
@@ -2336,6 +2406,117 @@
     }
   });
 
+  // ---------- NoteDialog (order 28, 来源不是 Figma,是 Frank 的原型文件,
+  // 细节见 fragments/NoteDialog/NoteDialog.vue 文件头 METADATA) ----------
+  var NoteDialog = defineComponent({
+    name: 'NoteDialog',
+    props: {
+      modelValue: { type: Boolean, default: false },
+      text: { type: String, default: '' },
+      inline: { type: Boolean, default: false },
+      mobile: { type: Boolean, default: false }
+    },
+    emits: ['update:modelValue', 'close', 'save', 'delete'],
+    template:
+      '<teleport to="body" :disabled="inline">' +
+      '<div v-if="modelValue" :class="inline ? \'note-dialog-inline-shell\' : [\'note-dialog-overlay\', { \'note-dialog-overlay--mobile\': mobile }]" :style="inline ? null : mobileOverlayStyle" @click.self="handleOverlayClick">' +
+      '<div class="note-dialog" :class="{ \'note-dialog--mobile\': mobile }" role="dialog" aria-modal="true" :aria-label="title">' +
+      '<div v-if="mobile" class="note-dialog__drag-handle"></div>' +
+      '<div class="note-dialog__header"><span class="note-dialog__title">{{ title }}</span>' +
+      '<div class="note-dialog__header-actions">' +
+      '<button v-if="isEditing && !confirming" type="button" class="note-dialog__icon-btn" aria-label="Delete note" title="Delete note" @click="handleTrashClick">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M16 9V19H8V9H16ZM14.5 3H9.5L8.5 4H5V6H19V4H15.5L14.5 3ZM18 7H6V19C6 20.1 6.9 21 8 21H16C17.1 21 18 20.1 18 19V7Z" fill="currentColor"/></svg>' +
+      '</button>' +
+      '<button type="button" class="note-dialog__icon-btn" aria-label="Close" @click="handleClose">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" /></svg>' +
+      '</button>' +
+      '</div></div>' +
+      '<div v-if="confirming" class="note-dialog__body"><p class="note-dialog__confirm-text">Are you sure you want to delete this note? This can’t be undone.</p></div>' +
+      '<div v-else class="note-dialog__body">' +
+      '<label class="note-dialog__field"><span class="note-dialog__field-label">Note</span>' +
+      '<textarea ref="textareaRef" v-model="draft" class="note-dialog__textarea" maxlength="750" @input="growTextarea"></textarea>' +
+      '</label>' +
+      '<p class="note-dialog__assistive">{{ charsRemaining }} character{{ charsRemaining === 1 ? \'\' : \'s\' }} remaining</p>' +
+      '</div>' +
+      '<div class="note-dialog__footer" :class="{ \'note-dialog__footer--mobile\': mobile }">' +
+      '<template v-if="confirming">' +
+      '<button type="button" class="note-dialog__cancel-btn" @click="confirming = false">Cancel</button>' +
+      '<button type="button" class="note-dialog__save-btn" @click="handleDeleteConfirm">Delete</button>' +
+      '</template>' +
+      '<template v-else>' +
+      '<button type="button" class="note-dialog__cancel-btn" @click="handleClose">Cancel</button>' +
+      '<button type="button" class="note-dialog__save-btn" :disabled="!canSave" @click="handleSaveClick">Save Note</button>' +
+      '</template>' +
+      '</div>' +
+      '</div>' +
+      '</div>' +
+      '</teleport>',
+    setup: function (props, ctx) {
+      var emit = ctx.emit;
+      var isEditing = computed(function () { return !!props.text; });
+      var confirming = ref(false);
+      var title = computed(function () {
+        if (confirming.value) return 'Delete Note?';
+        return isEditing.value ? 'Edit Note' : 'Add Note';
+      });
+      var draft = ref('');
+      var charsRemaining = computed(function () { return 750 - draft.value.length; });
+      var canSave = computed(function () { return draft.value.trim().length > 0; });
+      var textareaRef = ref(null);
+      function growTextarea() {
+        var el = textareaRef.value;
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = el.scrollHeight + 'px';
+      }
+      watch(function () { return props.modelValue; }, function (open) {
+        if (open) {
+          draft.value = props.text;
+          confirming.value = false;
+          nextTick(function () { growTextarea(); if (textareaRef.value) textareaRef.value.focus(); });
+          nextTick(updateMobileOverlayRect);
+        }
+      });
+      var mobileDeviceFrameEl = inject('mobileDeviceFrameEl', null);
+      var mobileOverlayRect = ref(null);
+      function updateMobileOverlayRect() {
+        var el = mobileDeviceFrameEl && mobileDeviceFrameEl.value;
+        if (!props.mobile || props.inline || !el) {
+          mobileOverlayRect.value = null;
+          return;
+        }
+        var r = el.getBoundingClientRect();
+        var visTop = Math.max(r.top, 0);
+        var visBottom = Math.min(r.bottom, window.innerHeight);
+        mobileOverlayRect.value = { top: visTop, left: r.left, width: r.width, height: Math.max(visBottom - visTop, 0) };
+      }
+      var mobileOverlayStyle = computed(function () {
+        if (mobileOverlayRect.value) {
+          var r = mobileOverlayRect.value;
+          return { position: 'fixed', top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px' };
+        }
+        return { position: 'fixed', top: '0', left: '0', right: '0', bottom: '0' };
+      });
+      onMounted(function () { window.addEventListener('resize', updateMobileOverlayRect); });
+      onBeforeUnmount(function () { window.removeEventListener('resize', updateMobileOverlayRect); });
+      function handleClose() { emit('update:modelValue', false); emit('close'); }
+      function handleOverlayClick() { if (!props.inline) handleClose(); }
+      function handleTrashClick() { confirming.value = true; }
+      function handleSaveClick() {
+        if (!canSave.value) return;
+        emit('save', draft.value.trim());
+        emit('update:modelValue', false);
+      }
+      function handleDeleteConfirm() { emit('delete'); emit('update:modelValue', false); }
+      return {
+        isEditing: isEditing, confirming: confirming, title: title, draft: draft,
+        charsRemaining: charsRemaining, canSave: canSave, textareaRef: textareaRef, growTextarea: growTextarea,
+        mobileOverlayStyle: mobileOverlayStyle, handleClose: handleClose, handleOverlayClick: handleOverlayClick,
+        handleTrashClick: handleTrashClick, handleSaveClick: handleSaveClick, handleDeleteConfirm: handleDeleteConfirm
+      };
+    }
+  });
+
   // ---------- OfferTableRow (order 31) ----------
   // 2026-09-02:这个组件现在也用到 InformationDialog(见下面 hover CTA
   // 部分),所以整块挪到了 InformationDialog 定义之后——静态镜像文件里
@@ -2347,7 +2528,7 @@
   // 只是让 OfferTableRow 也满足同样的顺序要求,不是随意挪动。
   var OfferTableRow = defineComponent({
     name: 'OfferTableRow',
-    components: { StatusChip: StatusChip, OfferTypeBadge: OfferTypeBadge, InformationDialog: InformationDialog, RemoveFromListDialog: RemoveFromListDialog },
+    components: { StatusChip: StatusChip, OfferTypeBadge: OfferTypeBadge, InformationDialog: InformationDialog, RemoveFromListDialog: RemoveFromListDialog, NoteDialog: NoteDialog },
     props: {
       isMultiDealer: { type: Boolean, default: true },
       photoUrl: { type: String, default: '' },
@@ -2378,9 +2559,11 @@
       // fragments/OfferTableRow/notes.md。
       hasPrevDeal: { type: Boolean, default: false },
       hasNextDeal: { type: Boolean, default: false },
-      gridLayout: { type: Boolean, default: false }
+      gridLayout: { type: Boolean, default: false },
+      note: { type: String, default: '' },
+      showNotes: { type: Boolean, default: true }
     },
-    emits: ['prev-deal', 'next-deal', 'remove-from-list', 'viewed'],
+    emits: ['prev-deal', 'next-deal', 'remove-from-list', 'viewed', 'save-note', 'delete-note'],
     template:
       '<div class="offer-table-row" :class="{ \'offer-table-row--grid\': gridLayout }">' +
       '<a href="/assets/vdp/vdp-page.html" target="_blank" rel="noopener" class="offer-table-row__cell offer-table-row__cell--photo" @click="$emit(\'viewed\')"><img v-if="photoUrl" :src="photoUrl" alt="" class="offer-table-row__photo"></a>' +
@@ -2427,15 +2610,23 @@
       '<button v-if="hoverButtons.infoLink" type="button" class="offer-table-row__cta-link" @click="handleHoverButtonClick(hoverButtons.infoLink)">{{ hoverButtons.infoLink }}</button>' +
       '</div>' +
       '</div>' +
+      '<div v-if="showNotes" class="offer-table-row__cell offer-table-row__cell--notes">' +
+      '<button type="button" class="offer-table-row__note-btn" :class="{ \'offer-table-row__note-btn--has-note\': !!note }" :aria-label="note ? \'View note\' : \'Add note\'" @click="noteDialogOpen = true">' +
+      '<svg width="22" height="22" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M200-200h360v-200h200v-360H200v560Zm0 80q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v400L600-120H200Zm80-280v-80h200v80H280Zm0-160v-80h400v80H280Zm-80 360v-560 560Z"/></svg>' +
+      '<span v-if="note" class="offer-table-row__note-dot" aria-hidden="true"></span>' +
+      '</button>' +
+      '</div>' +
       '<InformationDialog v-model="dialogOpen" :photo-url="photoUrl" :vehicle-title="vehicleTitle" :vin="vin" :mileage="mileage" ' +
       ':auction-id="auctionId" :offer-type="offerType" :viewer-role="viewerRole" :deal-state="dealState" :is-new="dialogIsNewSnapshot" ' +
       ':counterparty-amount="receivedAmount" :own-amount="sentAmount" :reserve-price="reservePrice" :acv-estimate="acvEstimate" ' +
       ':report-url="reportUrl" :time-left="timeRemaining ? `${timeRemaining} Left` : \'\'" :time-left-urgent="timeLeftUrgent" :history="history" ' +
-      ':has-prev="hasPrevDeal" :has-next="hasNextDeal" @prev="$emit(\'prev-deal\')" @next="$emit(\'next-deal\')" />' +
+      ':has-prev="hasPrevDeal" :has-next="hasNextDeal" :note="note" :show-notes="showNotes" @prev="$emit(\'prev-deal\')" @next="$emit(\'next-deal\')" @open-note="noteDialogOpen = true" />' +
       '<RemoveFromListDialog v-model="removeDialogOpen" @remove="$emit(\'remove-from-list\')" />' +
+      '<NoteDialog v-model="noteDialogOpen" :text="note" @save="$emit(\'save-note\', $event)" @delete="$emit(\'delete-note\')" />' +
       '</div>',
     setup: function (props, ctx) {
       var removeDialogOpen = ref(false);
+      var noteDialogOpen = ref(false);
       // 2026-09-14:打开的这个 dialog 显示的 New 徽标不能直接绑活的
       // statusNew prop(那样会随 emit('viewed') 让父级同步标记已读一起
       // 立刻消失)——在打开的这一刻拍一张当时 statusNew 值的快照存起来,
@@ -2511,14 +2702,15 @@
         dialogIsNewSnapshot: dialogIsNewSnapshot,
         timeLeftUrgent: timeLeftUrgent, hoverButtons: hoverButtons,
         removeDialogOpen: removeDialogOpen, handleHoverButtonClick: handleHoverButtonClick,
-        showNewChip: showNewChip, stateChipLabel: stateChipLabel, copyVin: copyVin, copiedVin: copiedVin
+        showNewChip: showNewChip, stateChipLabel: stateChipLabel, copyVin: copyVin, copiedVin: copiedVin,
+        noteDialogOpen: noteDialogOpen
       });
     }
   });
 
   var OfferCard = defineComponent({
     name: 'OfferCard',
-    components: { StatusChip: StatusChip, InformationDialog: InformationDialog, ImageBadge: ImageBadge, RemoveFromListDialog: RemoveFromListDialog },
+    components: { StatusChip: StatusChip, InformationDialog: InformationDialog, ImageBadge: ImageBadge, RemoveFromListDialog: RemoveFromListDialog, NoteDialog: NoteDialog },
     props: {
       photoUrl: { type: String, default: '' },
       offerType: { type: String, default: 'in-negotiation' },
@@ -2547,9 +2739,11 @@
       // fragments/OfferCard/notes.md 与 InformationDialog/notes.md。
       hasPrevDeal: { type: Boolean, default: false },
       hasNextDeal: { type: Boolean, default: false },
-      mobileActions: { type: Boolean, default: false }
+      mobileActions: { type: Boolean, default: false },
+      note: { type: String, default: '' },
+      showNotes: { type: Boolean, default: true }
     },
-    emits: ['prev-deal', 'next-deal', 'remove-from-list', 'viewed'],
+    emits: ['prev-deal', 'next-deal', 'remove-from-list', 'viewed', 'save-note', 'delete-note'],
     template:
       '<div class="offer-card" :class="{ \'offer-card--v1\': hoverButtons.length > 0, \'offer-card--mobile-actions\': mobileActions }">' +
       '<a href="/assets/vdp/vdp-page.html" target="_blank" rel="noopener" class="offer-card__image" @click="$emit(\'viewed\')"><img v-if="photoUrl" :src="photoUrl" alt="" class="offer-card__photo">' +
@@ -2557,6 +2751,10 @@
       '<ImageBadge v-if="offerType !== \'none\'" :variant="offerType" :label="offerTypeLabel" />' +
       '<ImageBadge v-if="dealerName && isMultiDealer" variant="dealer" :label="dealerName" />' +
       '</div></a>' +
+      '<button v-if="showNotes" type="button" class="offer-card__note-btn" :class="{ \'offer-card__note-btn--has-note\': !!note }" :aria-label="note ? \'View note\' : \'Add note\'" @click="noteDialogOpen = true">' +
+      '<svg width="16" height="16" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M200-200h360v-200h200v-360H200v560Zm0 80q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v400L600-120H200Zm80-280v-80h200v80H280Zm0-160v-80h400v80H280Zm-80 360v-560 560Z"/></svg>' +
+      '<span v-if="note" class="offer-card__note-dot" aria-hidden="true"></span>' +
+      '</button>' +
       '<div class="offer-card__info">' +
       '<div class="offer-card__vehicle">' +
       '<div class="offer-card__vehicle-title">{{ vehicleTitle }}</div>' +
@@ -2591,12 +2789,14 @@
       '<div v-if="hoverButtons.length" class="offer-card__hover-buttons" :class="{ \'offer-card__hover-buttons--mobile\': mobileActions }">' +
       '<button v-for="(btn, i) in hoverButtons" :key="i" type="button" class="offer-card__hover-btn" :class="\'offer-card__hover-btn--\' + btn.style" @click="handleHoverButtonClick(btn.label)">{{ btn.label }}</button>' +
       '</div>' +
-      '<InformationDialog v-model="dialogOpen" :mobile="mobileActions" :photo-url="photoUrl" :vehicle-title="vehicleTitle" :vin="vin" :mileage="mileage" :auction-id="auctionId" :offer-type="offerType" :viewer-role="viewerRole" :deal-state="dealState" :is-new="dialogIsNewSnapshot" :counterparty-amount="counterpartyAmount" :own-amount="ownAmount" :reserve-price="reservePrice" :acv-estimate="acvEstimate" :report-url="reportUrl" :time-left="timeLeft" :time-left-urgent="timeLeftUrgent" :history="history" :has-prev="hasPrevDeal" :has-next="hasNextDeal" @prev="$emit(\'prev-deal\')" @next="$emit(\'next-deal\')" />' +
+      '<InformationDialog v-model="dialogOpen" :mobile="mobileActions" :photo-url="photoUrl" :vehicle-title="vehicleTitle" :vin="vin" :mileage="mileage" :auction-id="auctionId" :offer-type="offerType" :viewer-role="viewerRole" :deal-state="dealState" :is-new="dialogIsNewSnapshot" :counterparty-amount="counterpartyAmount" :own-amount="ownAmount" :reserve-price="reservePrice" :acv-estimate="acvEstimate" :report-url="reportUrl" :time-left="timeLeft" :time-left-urgent="timeLeftUrgent" :history="history" :has-prev="hasPrevDeal" :has-next="hasNextDeal" :note="note" :show-notes="showNotes" @prev="$emit(\'prev-deal\')" @next="$emit(\'next-deal\')" @open-note="noteDialogOpen = true" />' +
       '<RemoveFromListDialog v-model="removeDialogOpen" :mobile="mobileActions" @remove="$emit(\'remove-from-list\')" />' +
+      '<NoteDialog v-model="noteDialogOpen" :text="note" :mobile="mobileActions" @save="$emit(\'save-note\', $event)" @delete="$emit(\'delete-note\')" />' +
       '</div>',
     setup: function (props, ctx) {
       var dialogOpen = ref(false);
       var removeDialogOpen = ref(false);
+      var noteDialogOpen = ref(false);
       // 2026-09-14:打开的这个 dialog 显示的 New 徽标不能直接绑活的 isNew
       // prop(那样会随 emit('viewed') 让父级同步标记已读一起立刻消失)——
       // 在打开的这一刻拍一张当时 isNew 值的快照存起来,传给 dialog 的是
@@ -2723,7 +2923,8 @@
         offerTypeLabel: offerTypeLabel, hasCountdown: hasCountdown, hasStateChip: hasStateChip,
         showNewChip: showNewChip, stateChipLabel: stateChipLabel, messageLine1: messageLine1,
         messageLine1Timestamp: messageLine1Timestamp,
-        messageLine2: messageLine2, hoverButtons: hoverButtons, copyVin: copyVin, copiedVin: copiedVin
+        messageLine2: messageLine2, hoverButtons: hoverButtons, copyVin: copyVin, copiedVin: copiedVin,
+        noteDialogOpen: noteDialogOpen
       });
     }
   });
@@ -3152,7 +3353,7 @@
   var OfferDashboard = defineComponent({
     name: 'OfferDashboard',
     components: {
-      AppHeader: AppHeader, Breadcrumb: Breadcrumb, SidebarNav: SidebarNav, OfferTabs: OfferTabs,
+      AppHeader: AppHeader, SidebarNav: SidebarNav, OfferTabs: OfferTabs,
       SearchInput: SearchInput, FilterChipGroup: FilterChipGroup, OfferTableHeader: OfferTableHeader,
       OfferTableRow: OfferTableRow, Pagination: Pagination, DealershipFilterDropdown: DealershipFilterDropdown,
       OfferCard: OfferCard, ResultsToolbar: ResultsToolbar, MobileTopBar: MobileTopBar, MobileBottomNav: MobileBottomNav
@@ -3182,7 +3383,7 @@
       '</div>' +
       '<div class="offer-dashboard__mobile-list" :class="{ \'offer-dashboard__mobile-list--two-col\': mobileListTwoColumn }">' +
       '<OfferCard v-for="(card, i) in rowsAsCards" :key="i" v-bind="card" mobile-actions ' +
-      ':has-prev-deal="i > 0" :has-next-deal="i < rowsAsCards.length - 1" @prev-deal="handleCardPrev(i)" @next-deal="handleCardNext(i)" @remove-from-list="handleRemoveFromList(card.auctionId)" @viewed="markSeen(card.auctionId)" />' +
+      ':has-prev-deal="i > 0" :has-next-deal="i < rowsAsCards.length - 1" @prev-deal="handleCardPrev(i)" @next-deal="handleCardNext(i)" @remove-from-list="handleRemoveFromList(card.auctionId)" @viewed="markSeen(card.auctionId)" @save-note="handleSaveNote(card.auctionId, $event)" @delete-note="handleDeleteNote(card.auctionId)" />' +
       '<p v-if="visibleRows.length === 0" class="offer-dashboard__empty">No vehicles match the current filters.</p>' +
       '</div>' +
       '</div>' +
@@ -3190,7 +3391,7 @@
       '</template>' +
       '<template v-else>' +
       '<AppHeader v-bind="header" :has-new-offers="hasAnyNewDeal" />' +
-      '<div class="offer-dashboard__breadcrumb-row"><Breadcrumb crumbs="My ACV,Offers" /></div>' +
+      '<div class="offer-dashboard__breadcrumb-row"><h1 class="offer-dashboard__page-title">Offers &amp; Negotiation</h1></div>' +
       '<div class="offer-dashboard__body">' +
       '<SidebarNav v-bind="sidebar" />' +
       '<main class="offer-dashboard__content">' +
@@ -3208,9 +3409,9 @@
       '<ResultsToolbar :view-mode="viewMode" @update:view-mode="viewMode = $event" :results-count="visibleRows.length" />' +
       '<template v-if="viewMode === \'table\'">' +
       '<div ref="tableScrollRef" class="offer-dashboard__table-scroll" :style="{ gridTemplateColumns: tableGridColumns }" @scroll="handleTableScroll">' +
-      '<OfferTableHeader grid-layout :is-multi-dealer="effectiveMultiDealer" :sort-column="sortColumn" :viewer-role="viewerRoleValue" @sort="sortColumn = $event" />' +
+      '<OfferTableHeader grid-layout :is-multi-dealer="effectiveMultiDealer" :sort-column="sortColumn" :viewer-role="viewerRoleValue" :show-notes="showNotesValue" @sort="sortColumn = $event" />' +
       '<OfferTableRow v-for="(row, i) in rowsWithDealerMode" v-show="isRowOnCurrentTablePage(i)" grid-layout :key="i" v-bind="row" :ref="function (el) { setTableRowRef(el, i); }" ' +
-      ':has-prev-deal="i > 0" :has-next-deal="i < rowsWithDealerMode.length - 1" @prev-deal="handleTablePrev(i)" @next-deal="handleTableNext(i)" @remove-from-list="handleRemoveFromList(row.auctionId)" @viewed="markSeen(row.auctionId)" />' +
+      ':has-prev-deal="i > 0" :has-next-deal="i < rowsWithDealerMode.length - 1" @prev-deal="handleTablePrev(i)" @next-deal="handleTableNext(i)" @remove-from-list="handleRemoveFromList(row.auctionId)" @viewed="markSeen(row.auctionId)" @save-note="handleSaveNote(row.auctionId, $event)" @delete-note="handleDeleteNote(row.auctionId)" />' +
       '</div>' +
       '<p v-if="visibleRows.length === 0" class="offer-dashboard__empty">No vehicles match the current filters.</p>' +
       '<div v-if="showHScrollShadow" ref="hScrollShadowRef" class="offer-dashboard__table-hscroll-shadow" :style="{ bottom: paginationHeight + \'px\' }" @scroll="handleShadowScroll">' +
@@ -3221,7 +3422,7 @@
       '<template v-else>' +
       '<div class="offer-dashboard__card-grid" :style="cardGridStyle">' +
       '<OfferCard v-for="(card, i) in rowsAsCards" :key="i" v-bind="card" :ref="function (el) { setCardRef(el, i); }" ' +
-      ':has-prev-deal="i > 0" :has-next-deal="i < rowsAsCards.length - 1" @prev-deal="handleCardPrev(i)" @next-deal="handleCardNext(i)" @remove-from-list="handleRemoveFromList(card.auctionId)" @viewed="markSeen(card.auctionId)" />' +
+      ':has-prev-deal="i > 0" :has-next-deal="i < rowsAsCards.length - 1" @prev-deal="handleCardPrev(i)" @next-deal="handleCardNext(i)" @remove-from-list="handleRemoveFromList(card.auctionId)" @viewed="markSeen(card.auctionId)" @save-note="handleSaveNote(card.auctionId, $event)" @delete-note="handleDeleteNote(card.auctionId)" />' +
       '</div>' +
       '<p v-if="visibleRows.length === 0" class="offer-dashboard__empty">No vehicles match the current filters.</p>' +
       '</template>' +
@@ -3463,13 +3664,16 @@
       // 2026-09-02 按你的要求新增,细节见真实文件 fragments/OfferDashboard/
       // OfferDashboard.vue 同名 computed 注释
       var effectiveMultiDealer = computed(function () { return props.isMultiDealer && activeMainTab.value === 'selling'; });
+      // 2026-12-17 新增,配合 Notes 功能,细节见 fragments/OfferDashboard/
+      // OfferDashboard.vue 同名 computed 注释。
+      var showNotesValue = computed(function () { return true; });
       // 2026-09-08(第三次)table view 表头+所有数据行共享的 grid 列宽
       // 定义,细节见 fragments/OfferDashboard/OfferDashboard.vue 同名
       // computed 注释和 notes.md 同名条目。
       // 2026-09-08(第十次,已撤销)恢复成每列都用 minmax(Npx, Nfr)
       var tableGridColumns = computed(function () {
         var dealerWidth = effectiveMultiDealer.value ? 176 : 116;
-        return [
+        var columns = [
           'minmax(80px,80fr)',
           'minmax(' + dealerWidth + 'px,' + dealerWidth + 'fr)',
           'minmax(176px,176fr)',
@@ -3478,7 +3682,10 @@
           'minmax(97px,97fr)',
           'minmax(105px,105fr)',
           'minmax(217px,217fr)'
-        ].join(' ');
+        ];
+        // 2026-12-17 新增:Notes 列固定64px,细节见真实文件同名 computed 注释。
+        if (showNotesValue.value) columns.push('64px');
+        return columns.join(' ');
       });
       // [2026-08 按你的要求更正] 之前故意不跟着 dealerFilter/chipFilter
       // 联动,一直显示 rowsLimited 全量算出来的数字。你指出选了dealership
@@ -3540,6 +3747,19 @@
       function handleRemoveFromList(auctionId) {
         removedAuctionIds.value = removedAuctionIds.value.concat([auctionId]);
       }
+      // 2026-12-17 新增,配合 Notes 功能,细节见真实文件
+      // fragments/OfferDashboard/OfferDashboard.vue 同名注释。
+      var notesByAuctionId = ref({});
+      function handleSaveNote(auctionId, text) {
+        var next = Object.assign({}, notesByAuctionId.value);
+        next[auctionId] = text;
+        notesByAuctionId.value = next;
+      }
+      function handleDeleteNote(auctionId) {
+        var next = Object.assign({}, notesByAuctionId.value);
+        delete next[auctionId];
+        notesByAuctionId.value = next;
+      }
       // 2026-09-02 新增,按你的要求:看过(VDP/InformationDialog/
       // Previous/Next)的 deal,New 标记要消失,细节见
       // fragments/OfferDashboard/notes.md
@@ -3594,7 +3814,10 @@
       var viewerRoleValue = computed(function () { return activeMainTab.value === 'selling' ? 'seller' : 'buyer'; });
       var rowsWithDealerMode = computed(function () {
         return visibleRows.value.map(function (row) {
-          return Object.assign({}, row, { isMultiDealer: effectiveMultiDealer.value, viewerRole: viewerRoleValue.value, statusNew: isRowNew(row) });
+          return Object.assign({}, row, {
+            isMultiDealer: effectiveMultiDealer.value, viewerRole: viewerRoleValue.value, statusNew: isRowNew(row),
+            note: notesByAuctionId.value[row.auctionId] || '', showNotes: showNotesValue.value
+          });
         });
       });
       // 2026-09-08 修复真实bug:table view 的 Pagination(Rows per page +
@@ -3710,7 +3933,9 @@
             reservePrice: row.reservePrice,
             acvEstimate: row.acvEstimate,
             reportUrl: row.reportUrl,
-            history: row.history
+            history: row.history,
+            note: notesByAuctionId.value[row.auctionId] || '',
+            showNotes: showNotesValue.value
           };
         });
       });
@@ -3747,7 +3972,8 @@
         handleTablePrev: handleTablePrev, handleTableNext: handleTableNext,
         handleCardPrev: handleCardPrev, handleCardNext: handleCardNext,
         handleRemoveFromList: handleRemoveFromList, markSeen: markSeen, effectiveMultiDealer: effectiveMultiDealer,
-        tableGridColumns: tableGridColumns
+        tableGridColumns: tableGridColumns,
+        showNotesValue: showNotesValue, handleSaveNote: handleSaveNote, handleDeleteNote: handleDeleteNote
       };
     }
   });
@@ -3775,7 +4001,8 @@
     { title: 'Shared Components', items: [
       { key: 'RemoveFromListDialog', order: 25, name: 'Remove From List Dialog' },
       { key: 'InformationDialog', order: 26, name: 'Information Dialog' },
-      { key: 'TypeGuide', order: 27, name: 'Type Guide' }
+      { key: 'TypeGuide', order: 27, name: 'Type Guide' },
+      { key: 'NoteDialog', order: 28, name: 'Note Dialog' }
     ]},
     { title: 'Offers Table', items: [
       { key: 'OfferTableHeader', order: 30, name: 'Offer Table Header' },
@@ -3910,7 +4137,8 @@
       name: 'Offer Table Header', group: 'Offers Table', order: 30, def: OfferTableHeader,
       controls: {
         isMultiDealer: { type: 'boolean', label: 'Multi-dealer', default: true },
-        sortColumn: { type: 'select', label: 'Column being sorted', options: [{ value: '', label: '(none)' }, { value: 'dealer-name', label: 'Dealer Name' }, { value: 'time-remaining', label: 'Time Remaining' }], default: '' }
+        sortColumn: { type: 'select', label: 'Column being sorted', options: [{ value: '', label: '(none)' }, { value: 'dealer-name', label: 'Dealer Name' }, { value: 'time-remaining', label: 'Time Remaining' }], default: '' },
+        showNotes: { type: 'boolean', label: 'Show Notes column (Buying tab only)', default: true }
       },
       mocks: {
         defaultExample: { isMultiDealer: true, sortColumn: null },
@@ -3936,7 +4164,9 @@
         receivedAmount: { type: 'text', label: 'Received amount, can be "--"', default: '$26,800' },
         statusNew: { type: 'boolean', label: 'Show New in Update column', default: true },
         statusReceived: { type: 'boolean', label: 'Show Received in Update column', default: true },
-        updateDate: { type: 'text', label: 'Update column date', default: 'Today, 08:45 AM' }
+        updateDate: { type: 'text', label: 'Update column date', default: 'Today, 08:45 AM' },
+        note: { type: 'text', label: 'Existing note text, empty = no note', default: '' },
+        showNotes: { type: 'boolean', label: 'Show Notes column (Buying tab only)', default: true }
       },
       mocks: rowMocks,
       notes: 'Verified (hidden=false, checked against three real row instances): the photo is 80px (the image itself is 64x64, corner radius wasn\'t obtained from Figma as a specific pixel value, padding 8px); Dealer Name (200px) has a name at 14px/21, letter-spacing .25px, color #0E0E0F, and an ID at 12px/18, letter-spacing .4px, color #55575C, with the ID and the OfferTypeBadge below it sitting side by side horizontally on the same line (gap 8px, corrected 2026-08 based on new Figma frame 7403:4653 — previously mistakenly laid out as three stacked rows); Vehicle (195px, centered); Sent/Received can show the literal value "--" to mean not yet initiated; the Update column stacks StatusChips (0 to 2) plus a date.\n\nImportant finding: while building this component, checking against the second row of real data revealed that the "Make Offer" badge, in real usage, is wrapped in a parent container with a border (#8D9199) — this corrects the earlier OfferTypeBadge conclusion of "no border."\n\nFor you to confirm: 1. The vehicle thumbnail\'s specific corner-radius value was not obtained from Figma. 2. The photo assets in the three example rows look like they were exported as two overlapping layers of the same image; the component only uses a single photoUrl. 3. Only cases with 0/1/2 stacked StatusChips in the Update column have been observed; the trigger threshold for the "+N overflow" logic has not been verified.\n\n2026-08 added isMultiDealer: verified against the single-dealer reference frame 6837:16538 — under a single-dealer account the second column does not show dealerName, using auctionId as the main title instead (with the original dealer-name\'s font size/color), with the OfferTypeBadge pinned to the left on its own and auctionId not repeated elsewhere.'
@@ -4021,7 +4251,9 @@
         acvEstimate: { type: 'text', label: 'ACV estimate, for the dialog', default: '$4,600' },
         reportUrl: { type: 'text', label: '"View Report" link, for the dialog', default: '#' },
         counterpartyTimestamp: { type: 'text', label: "Counterparty's latest move timestamp", default: '' },
-        mobileActions: { type: 'boolean', label: 'Mobile actions (always visible, at the bottom)', default: false }
+        mobileActions: { type: 'boolean', label: 'Mobile actions (always visible, at the bottom)', default: false },
+        note: { type: 'text', label: 'Existing note text, empty = no note', default: '' },
+        showNotes: { type: 'boolean', label: 'Show note icon on image (Buying tab only)', default: true }
       },
       mocks: {
         // 2026-09-01:按 "Offer States Logic for CC.md" 的 Number rules
@@ -4108,7 +4340,9 @@
         reportUrl: { type: 'text', label: '"View Report" link', default: '#' },
         timeLeft: { type: 'text', label: 'Countdown text', default: '45m Left' },
         timeLeftUrgent: { type: 'boolean', label: 'Countdown < 1h', default: true },
-        mobile: { type: 'boolean', label: 'Mobile variant', default: false }
+        mobile: { type: 'boolean', label: 'Mobile variant', default: false },
+        note: { type: 'text', label: 'Existing note text, empty = no note', default: '' },
+        showNotes: { type: 'boolean', label: 'Show Notes icon in header (Buying tab only)', default: true }
       },
       mocks: {
         // 2026-09-01:这 5 个 mock 是 fragments/OfferCard/mock.js 里对应
@@ -4142,6 +4376,16 @@
       controls: {},
       mocks: {},
       notes: '2026-09-14: extracted as its own reusable component from what used to be near-verbatim duplicated markup/CSS/JS in InformationDialog.vue (the "Type" info-icon popup next to the In Negotiation/Make Offer badge) and OfferTableHeader.vue (the "Type" column\'s info-icon popup) — you asked for this to get its own Playground page under Shared Components, and the cleanest way to do that was to actually deduplicate the two copies into one real component rather than adding a third copy just for the Playground page.\n\nThe outside-click/Escape-to-close listeners (previously duplicated in both consumers) now live inside this component itself; consumers just pass `triggerEl` (their own info-icon button ref, so clicking it doesn\'t register as "outside") and listen for `close`. The `arrowLeft` prop and any positioning override via a plain `style` attribute on the `<TypeGuide>` tag (Vue merges it with the component\'s own inline style) account for the two consumers\' slightly different verified offsets (InformationDialog: top+10px/left 0/arrow 12px; OfferTableHeader: top+14px/left -12px/arrow 20px) — neither of those two already-verified values was changed or unified into a guess.\n\nThis merge incidentally fixed a real bug found while doing it: the copy nested inside InformationDialog (via ImageBadge\'s slot) was inheriting `white-space: nowrap` from ImageBadge\'s own root (a reasonable rule for a short badge pill, but not meant to apply to this larger card), which kept its description text from ever wrapping — it just overflowed past the card\'s right edge. This component\'s root now explicitly resets `white-space: normal`, so it can\'t re-inherit that from whatever it happens to be nested inside. Full incident notes are in InformationDialog/notes.md and PLAYGROUND_NOTES.md.\n\n2026-09-14 Gallery update: buyer and seller are now shown side by side instead of behind a viewerRole select toggle, so no controls/mocks are needed here anymore. This also fixed the Gallery rendering the card much lower than real usage — the old shared wrapper had a `min-height: 360px` positioned ancestor, which TypeGuide\'s default `top: calc(100% + 10px)` resolved against, pushing it ~360px down the page. Each instance now gets its own position:relative anchor with no forced height, so the same untouched default `top` value lands 10px below the anchor, matching real usage. TypeGuide.vue itself was not changed — this is Playground-shell-only.\n\n2026-09-14 (second update): new optional `offerType` prop — when passed, only the matching section (In Negotiation or Make Offer) renders, instead of always showing both. You pointed out that when this popup is opened from a specific deal\'s InformationDialog, showing both sections is noise — you only care about the type that deal actually is. InformationDialog now passes its own `offerType` (a prop it already had) straight through. OfferTableHeader intentionally does NOT pass it — that popup is a legend for the whole "Type" table column, not tied to one row, so it still needs to show both. The Gallery here also doesn\'t pass it, so it keeps showing both sections as a reference.\n\n2026-09-14 (third update): new optional `hideTitle`/`hideBadge` props (both default false). InformationDialog now also passes `hide-title hide-badge` — since it already filters to one section via `offerType`, showing the "Type" heading plus that section\'s own OfferTypeBadge is redundant with the type badge already shown in the dialog\'s status row. OfferTableHeader still needs both (it\'s a legend covering two types), so it doesn\'t pass either prop. The title span isn\'t removed outright when hidden — its text just goes empty — so `.type-guide__head` keeps two flex children and the close button stays right-aligned via `justify-content: space-between` instead of jumping to the left.\n\n2026-09-14 (fourth update): new optional `hideClose` prop (default false). InformationDialog now also passes `hide-close` — "Got it"/outside-click/Escape already close it, so the × icon was a redundant fourth way to do the same thing. With `hideTitle`+`hideClose` both true (InformationDialog\'s case), a `hasHead` computed skips rendering `.type-guide__head` entirely instead of leaving a blank header row — if only one of the two is ever hidden by some future caller, the header still renders normally.'
+    },
+    NoteDialog: {
+      name: 'Note Dialog', group: 'Shared Components', order: 28, def: NoteDialog,
+      controls: {
+        modelValue: { type: 'boolean', label: 'Open', default: true },
+        text: { type: 'text', label: 'Existing note text (empty = Add Note)', default: '' },
+        mobile: { type: 'boolean', label: 'Mobile variant (bottom sheet)', default: false }
+      },
+      mocks: {},
+      notes: '2026-12-17 新增:点 OfferTableRow/OfferCard 上的 Notes 图标弹出的小弹窗,来源不是 Figma,是你同事 Frank 导出的原型文件(本地路径 `C:\\Users\\Einphix\\Downloads\\index (2).html`)。那份原型用一个写死的开关 `window.OFFERS_MVP = true` 同时存在两套 note 逻辑——这次只做 `OFFERS_MVP=true` 对应的这一套(一个 offer 只能有一条 note 的小弹窗),`.ns-panel` 那套多条 note 的侧边栏完全没有做,细节见 fragments/NoteDialog/notes.md。\n\n结构抄的是 RemoveFromListDialog.vue(同一个 Teleport + 居中/mobile bottom sheet 切换 + inject `mobileDeviceFrameEl` 贴合 Playground 手机模拟框的机制),没有照搬 Frank 原型的 class 命名和基础组件(acv-dialog/ds-textfield/ss-btn,本项目都不存在),也没有做 toast 提示或 hover 预览 tooltip。颜色复用项目里已经核实过的值:Save/Delete 主按钮用 DealershipFilterDropdown "Apply Filter" 同一个渐变,Cancel 文字按钮和关闭 × 复用 RemoveFromListDialog 已经在用的 #0061A5/#212121；有 note 时图标右上角的红点颜色 #FF5449 借用的是 Frank 原型的值,本项目没有独立核实过,待确认。'
     },
     RemoveFromListDialog: {
       name: 'Remove From List Dialog', group: 'Shared Components', order: 25, def: RemoveFromListDialog,

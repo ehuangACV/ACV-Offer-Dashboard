@@ -1,5 +1,15 @@
 # OfferTableHeader — Notes
 
+## 2026-12-17 新增 Notes 列
+
+配合 OfferDashboard 新增的 Notes 功能(来源是 Frank 同事的原型,不是
+Figma,细节见 [NoteDialog/notes.md](../NoteDialog/notes.md)),新增一个
+"Notes" 表头列,64px 宽(够放下 OfferTableRow.vue 那颗 40px 圆形图标
+按钮),新增 `showNotes` prop(默认 true)按当前 tab 控制要不要显示——
+Frank 原型里 `OFFERS_SELL_NOTES=false`,Notes 功能只在 Buying tab 出现,
+这个组件自己不知道"现在是哪个 tab",由 OfferDashboard 传进来,跟
+FilterChipGroup 的 `showDeclined` 是同一个做法。
+
 ## 2026-09-14 "Type" 说明弹层抽成独立的 TypeGuide 组件
 
 "Type"列 info 图标点开的这张说明卡片,之前在这个文件和

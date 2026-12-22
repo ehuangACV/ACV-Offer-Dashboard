@@ -330,6 +330,26 @@
       </div>
     </a>
 
+    <!-- 2026-12-17 新增 Notes 图标,配合 showNotes prop(OfferDashboard
+         按当前 tab 算,Frank 原型 OFFERS_SELL_NOTES=false,只在 Buying
+         tab 显示)。是 `.offer-card` 的直接子元素,不是嵌在上面
+         `.offer-card__image` 这个 <a> 标签里面——嵌在 <a> 里的话点图标会
+         触发 <a> 的 VDP 跳转,而且 <button> 嵌在 <a> 里本身也不是合法的
+         HTML 结构。叠在图片右上角靠的是 `.offer-card` 根节点自己的
+         position:relative + top:12px/right:12px,细节见
+         fragments/NoteDialog/notes.md。 -->
+    <button
+      v-if="showNotes"
+      type="button"
+      class="offer-card__note-btn"
+      :class="{ 'offer-card__note-btn--has-note': !!note }"
+      :aria-label="note ? 'View note' : 'Add note'"
+      @click="noteDialogOpen = true"
+    >
+      <svg width="16" height="16" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M200-200h360v-200h200v-360H200v560Zm0 80q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v400L600-120H200Zm80-280v-80h200v80H280Zm0-160v-80h400v80H280Zm-80 360v-560 560Z"/></svg>
+      <span v-if="note" class="offer-card__note-dot" aria-hidden="true"></span>
+    </button>
+
     <div class="offer-card__info">
       <div class="offer-card__vehicle">
         <div class="offer-card__vehicle-title">{{ vehicleTitle }}</div>
@@ -432,10 +452,20 @@
       :history="history"
       :has-prev="hasPrevDeal"
       :has-next="hasNextDeal"
+      :note="note"
+      :show-notes="showNotes"
       @prev="$emit('prev-deal')"
       @next="$emit('next-deal')"
+      @open-note="noteDialogOpen = true"
     />
     <RemoveFromListDialog v-model="removeDialogOpen" :mobile="mobileActions" @remove="$emit('remove-from-list')" />
+    <NoteDialog
+      v-model="noteDialogOpen"
+      :text="note"
+      :mobile="mobileActions"
+      @save="$emit('save-note', $event)"
+      @delete="$emit('delete-note')"
+    />
   </div>
 </template>
 
@@ -445,11 +475,15 @@ import StatusChip from '../StatusChip/StatusChip.vue'
 import InformationDialog from '../InformationDialog/InformationDialog.vue'
 import ImageBadge from '../ImageBadge/ImageBadge.vue'
 import RemoveFromListDialog from '../RemoveFromListDialog/RemoveFromListDialog.vue'
+import NoteDialog from '../NoteDialog/NoteDialog.vue'
 
 const dialogOpen = ref(false)
 // 2026-09-02 新增,配合 "Remove From List" 按钮的二次确认框,细节见
 // fragments/RemoveFromListDialog/notes.md
 const removeDialogOpen = ref(false)
+// 2026-12-17 新增,配合新的 Notes 功能,细节见
+// fragments/NoteDialog/notes.md
+const noteDialogOpen = ref(false)
 // 2026-09-14 新增,你反馈:点开一张 New 的卡片进 dialog 之后,里面的 New
 // 徽标不该立刻消失——应该是"这次打开时它就是 New 的",要等关掉、再重新
 // 打开(第二次)才不显示 New。但背后列表/卡片本身的 New 标记(以及
@@ -578,7 +612,15 @@ const props = defineProps({
   // 的文案/个数/顺序(hoverButtons 这个 computed)完全不变,只是这个 prop
   // 为真时把它的呈现方式换掉,内容/业务逻辑还是同一份代码,细节见
   // fragments/OfferCard/notes.md。默认 false,不传不影响任何已有用法。
-  mobileActions: { type: Boolean, default: false }
+  mobileActions: { type: Boolean, default: false },
+  // 2026-12-17 新增,配合新的 Notes 功能——这张卡当前的 note 文字,空
+  // 字符串 = 还没有 note,数据本身存在 OfferDashboard 的
+  // notesByAuctionId 里,这个组件自己不维护 note 数据,细节见
+  // fragments/NoteDialog/notes.md。
+  note: { type: String, default: '' },
+  // Frank 原型 OFFERS_SELL_NOTES=false,Notes 只在 Buying tab 显示,
+  // OfferDashboard 按当前 tab 算好传进来。
+  showNotes: { type: Boolean, default: true }
 })
 // 2026-09-02 新增,配合上面两个 prop——点了 InformationDialog 的
 // Previous/Next 之后,OfferCard 自己不知道"上一张/下一张是哪张卡",只是
@@ -587,7 +629,9 @@ const props = defineProps({
 // 不再和其它按钮一样打开 InformationDialog,改成先弹这个二次确认框,
 // 点 "Yes, Remove" 才 emit 这个事件,由 OfferDashboard 接住真正做移除,
 // 细节见 fragments/RemoveFromListDialog/notes.md
-const emit = defineEmits(['prev-deal', 'next-deal', 'remove-from-list', 'viewed'])
+// 2026-12-17 新增 save-note/delete-note,同 remove-from-list 的道理,
+// 细节见 fragments/NoteDialog/notes.md
+const emit = defineEmits(['prev-deal', 'next-deal', 'remove-from-list', 'viewed', 'save-note', 'delete-note'])
 
 const offerTypeLabel = computed(() =>
   props.offerType === 'make-offer' ? 'Make Offer' : 'In Negotiation'
@@ -1025,6 +1069,43 @@ function copyVin() {
   align-items: center;
   gap: 6px;
 }
+
+/* 2026-12-17 新增,配合 Notes 功能,细节见 fragments/NoteDialog/notes.md。
+   定位靠 .offer-card 根节点的 position:relative(不是 .offer-card__image
+   自己,见模板里的注释,为什么没有把这颗按钮嵌进上面的 <a> 标签)。 */
+.offer-card__note-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(33, 33, 33, 0.4);
+  color: #FFFFFF;
+  cursor: pointer;
+  z-index: 1;
+}
+
+/* 红点颜色 #FF5449 借用 Frank 原型的值,本项目没有独立核实过,待确认
+   (见 fragments/NoteDialog/notes.md"待你确认") */
+.offer-card__note-btn--has-note .offer-card__note-dot {
+  display: block;
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #FF5449;
+  border: 2px solid #FFFFFF;
+  box-sizing: content-box;
+}
+.offer-card__note-dot { display: none; }
 
 /* 2026-09-02(第七次)你指出图片上这三个徽标(In Negotiation/Make
    Offer/dealer name)应该用同一个组件——原来这里各自的

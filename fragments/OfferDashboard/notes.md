@@ -1581,3 +1581,50 @@ none; }` 覆盖掉这个桌面专用的上限,mobile 列表(1列和2列两种状
 撑满,不再卡在420px);跨过760反复切换多次,DOM class
 (offer-dashboard__mobile-list--two-col)和实际渲染宽度都用 JS 直接
 读取核对过,和预期一致;无 console 报错。
+
+## 2026-12-17 Notes 功能(配合 OfferTableRow/OfferCard/OfferTableHeader/
+新增的 NoteDialog)的 Dashboard 中央状态接线
+
+来源/取舍细节见 fragments/NoteDialog/notes.md 和 OfferTableRow/OfferCard
+自己的 notes.md,这里只记 Dashboard 这一层新增了什么:
+
+- `notesByAuctionId`(`ref({})`)——按 auctionId 存一条 note 文字,
+  session 内本地状态,不是真的改了 mock 数据,跟 `removedAuctionIds`/
+  `seenAuctionIds` 同一个道理,整体替换(不是改 ref 内部某个 key)来保证
+  响应式更新。`handleSaveNote(auctionId, text)`/`handleDeleteNote(auctionId)`
+  两个处理函数分别挂在 `<OfferTableRow>`/`<OfferCard>`(table、mobile 单列、
+  desktop tile 三处渲染都要挂)的 `@save-note`/`@delete-note` 上。
+- `showNotesValue`(`computed`)——按 Frank 原型 `OFFERS_SELL_NOTES=false`,
+  Selling tab 完全不显示 Notes 相关的列/图标,写法跟 `effectiveMultiDealer`
+  一样"parent 算好、child 只管渲染"。挂在 `<OfferTableHeader
+  :show-notes="showNotesValue">`,同时通过 `rowsWithDealerMode`/
+  `rowsAsCards` 里的 `showNotes` 字段传给每一行/每张卡。
+- `tableGridColumns` 新增第9列:`showNotesValue` 为真时追加固定64px
+  (不用 `minmax(Npx,Nfr)`,图标按钮本身固定尺寸,没必要跟着宽屏变宽),
+  和 OfferTableHeader.vue `.offer-table-header__cell--notes` 用的是同一个
+  64px 数值,保证列数和单元格数对得上。
+- `rowsWithDealerMode`/`rowsAsCards` 都新增两个派生字段:
+  `note: notesByAuctionId.value[row.auctionId] || ''` 和
+  `showNotes: showNotesValue.value`,靠 `v-bind="row"`/`v-bind="card"`
+  原样传下去,没有再单独写 `:note=...`/`:show-notes=...`。
+
+范围按 "行不行"的最小默认处理(你当时只说"好的开始做",没有逐条回答
+我列出的4个开放问题):MVP 单条 note 弹窗,Buying tab 专属,没做 toast,
+没做 hover 预览 tooltip,Notes 列不是 sticky(避免引入这个项目里从来
+没有过的新布局模式)。待你确认,如果这几条取舍不对,随时可以改。
+
+## 2026-12-19 Selling tab 也要有 Notes——`showNotesValue` 不再跟 tab 挂钩
+
+你反馈上面这次只做了 Buying side,Selling 完全没有,要求补上。
+
+`showNotesValue` 从 `computed(() => activeMainTab.value !== 'selling')`
+改成 `computed(() => true)`——不是删掉这个 computed 改成到处写字面量
+`true`,是因为 `<OfferTableHeader :show-notes="showNotesValue">`、
+`rowsWithDealerMode`/`rowsAsCards` 里的 `showNotes: showNotesValue.value`、
+以及 `tableGridColumns` 的"第9列要不要加 64px"判断,一共四处都是读这一个
+值,改这一处全部跟着生效,不用逐个改。
+
+`tableGridColumns`/`rowsWithDealerMode`/`rowsAsCards` 这三处的代码本身
+没有改(还是原来"`showNotesValue` 为真就...""`showNotes:
+showNotesValue.value`"这个写法),单纯是因为 `showNotesValue` 现在恒为
+true,结果自然变成"任何 tab 下都有 Notes 列/都传 showNotes:true"。

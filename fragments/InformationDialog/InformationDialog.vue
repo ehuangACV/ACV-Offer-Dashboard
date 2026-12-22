@@ -182,7 +182,20 @@
            History tab 的内容(气泡历史+Accept/Decline+输入面板),Info
            tab 先留空,是你明确说的范围,不是漏做。 -->
       <div v-if="mobile" :class="['info-dialog-mobile', { 'info-dialog-mobile--overlay': !inline }]" :style="mobileOverlayStyle">
-        <MobileTopBar :title="vehicleTitle" @back="handleClose" />
+        <MobileTopBar :title="vehicleTitle" @back="handleClose">
+          <template v-if="showNotes" #actions>
+            <button
+              type="button"
+              class="info-dialog__note-btn info-dialog__note-btn--mobile"
+              :class="{ 'info-dialog__note-btn--has-note': !!note }"
+              :aria-label="note ? 'View note' : 'Add note'"
+              @click="$emit('open-note')"
+            >
+              <svg width="22" height="22" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M200-200h360v-200h200v-360H200v560Zm0 80q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v400L600-120H200Zm80-280v-80h200v80H280Zm0-160v-80h400v80H280Zm-80 360v-560 560Z"/></svg>
+              <span v-if="note" class="info-dialog__note-dot" aria-hidden="true"></span>
+            </button>
+          </template>
+        </MobileTopBar>
         <div class="info-dialog-mobile__tabs">
           <button
             type="button"
@@ -270,9 +283,22 @@
       <div class="info-dialog" role="dialog" aria-label="Information">
         <div class="info-dialog__header">
           <span class="info-dialog__title">Information</span>
-          <button type="button" class="info-dialog__close" aria-label="Close" @click="handleClose">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
+          <div class="info-dialog__header-actions">
+            <button
+              v-if="showNotes"
+              type="button"
+              class="info-dialog__note-btn"
+              :class="{ 'info-dialog__note-btn--has-note': !!note }"
+              :aria-label="note ? 'View note' : 'Add note'"
+              @click="$emit('open-note')"
+            >
+              <svg width="20" height="20" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M200-200h360v-200h200v-360H200v560Zm0 80q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v400L600-120H200Zm80-280v-80h200v80H280Zm0-160v-80h400v80H280Zm-80 360v-560 560Z"/></svg>
+              <span v-if="note" class="info-dialog__note-dot" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="info-dialog__close" aria-label="Close" @click="handleClose">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
         </div>
 
         <div class="info-dialog__vehicle">
@@ -626,9 +652,22 @@ const props = defineProps({
   // false——不传就等于"没有其他 deal 可以切",两个按钮都不显示,新增这个
   // 功能不会影响任何已有用法。
   hasPrev: { type: Boolean, default: false },
-  hasNext: { type: Boolean, default: false }
+  hasNext: { type: Boolean, default: false },
+  // 2026-12-17 新增,配合 Notes 功能(来源是 Frank 原型,细节见
+  // fragments/NoteDialog/notes.md)——Frank 原型的 Manage Offer 弹窗
+  // (对应我们这个 InformationDialog)header 里,关闭 × 左边本来就有一个
+  // Notes 图标入口(id="info-note"),之前这次加 Notes 功能漏掉了这一个
+  // 入口,只做了表格/卡片上的图标,这里补上。note 是当前这条 deal 已有
+  // 的 note 文字(空字符串=还没有),只用来决定图标上红点和
+  // aria-label("Add note"/"View note")要不要显示——真正的弹窗由外层
+  // (OfferTableRow/OfferCard,已经各自有一份 NoteDialog 实例)负责开,
+  // 这个组件自己不渲染 NoteDialog,点击只 emit `open-note`。showNotes
+  // 跟其它地方同一个道理(Frank 原型 OFFERS_SELL_NOTES=false,Selling
+  // tab 不显示),由外层按当前 tab 算好传入。
+  note: { type: String, default: '' },
+  showNotes: { type: Boolean, default: true }
 })
-const emit = defineEmits(['update:modelValue', 'close', 'decline', 'accept', 'send-counter', 'send-offer', 'prev', 'next'])
+const emit = defineEmits(['update:modelValue', 'close', 'decline', 'accept', 'send-counter', 'send-offer', 'prev', 'next', 'open-note'])
 
 const isBuyer = computed(() => props.viewerRole === 'buyer')
 const isMakeOffer = computed(() => props.offerType === 'make-offer')
@@ -932,6 +971,13 @@ function handleFooterCommit() {
   color: #0E0E0F;
 }
 
+.info-dialog__header-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
 .info-dialog__close {
   display: flex;
   align-items: center;
@@ -944,6 +990,58 @@ function handleFooterCommit() {
   color: #0E0E0F;
   cursor: pointer;
 }
+
+/* 2026-12-17 新增,配合 Notes 功能,细节见 fragments/NoteDialog/notes.md。
+   尺寸/颜色跟旁边的关闭按钮保持同一个视觉重量(20×20 图标,无背景),
+   不是照抄 Frank 原型的 48px 圆形触控区——那个数值是给原型自己的
+   touch-target 规范用的,这个组件里现有的关闭按钮本来就没有套那一层。 */
+.info-dialog__note-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #00558C;
+  cursor: pointer;
+}
+
+/* 红点颜色 #FF5449 借用 Frank 原型的值,本项目没有独立核实过,待确认
+   (同 fragments/NoteDialog/notes.md"待你确认"那一条,不是单独新引入的
+   未核实值)。 */
+.info-dialog__note-btn--has-note .info-dialog__note-dot {
+  display: block;
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FF5449;
+  border: 2px solid #FFFFFF;
+  box-sizing: content-box;
+}
+
+/* mobile 版(放进 MobileTopBar 右侧插槽):40×40 触控区,跟
+   OfferTableRow.vue 的 `.offer-table-row__note-btn` 同一个尺寸约定,
+   不是沿用桌面版 24×24 的无背景小图标——这里是独立的全屏页面顶部条,
+   touch target 要比桌面弹窗里紧挨着标题的次要按钮更大一些。红点位置
+   跟着按钮变大相应从 -2px 挪到 6px/6px(贴着按钮内側,不是贴着更大的
+   24×24 图标)。 */
+.info-dialog__note-btn--mobile {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.info-dialog__note-btn--mobile:hover { background: rgba(73, 69, 79, 0.08); }
+.info-dialog__note-btn--mobile.info-dialog__note-btn--has-note .info-dialog__note-dot {
+  top: 6px;
+  right: 6px;
+}
+.info-dialog__note-dot { display: none; }
 
 .info-dialog__vehicle {
   position: relative;

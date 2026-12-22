@@ -1,5 +1,30 @@
 # OfferCard 核实记录
 
+## 2026-12-17 新增 Notes 图标
+
+配合 OfferDashboard 新增的 Notes 功能(来源是 Frank 同事的原型,细节见
+[NoteDialog/notes.md](../NoteDialog/notes.md))。新增 `note`/`showNotes`
+两个 prop,逻辑和 [OfferTableRow](../OfferTableRow/notes.md) 同名改动
+一样,这里只记这个组件特有的部分:
+
+图标按钮(28×28,半透明深色圆底 `rgba(33,33,33,.4)`,白色图标)是
+`.offer-card` 根节点的直接子元素,**没有**嵌进 `.offer-card__image` 那个
+`<a>` 标签里面——嵌进去的话点图标会连带触发 `<a>` 的 VDP 跳转,而且
+`<button>` 嵌在 `<a>` 里本身也不是合法的 HTML 结构。定位靠
+`.offer-card` 自己已有的 `position:relative`(根节点本来就是,不是新加
+的)+ `top:12px;right:12px`,因为 `.offer-card__image` 是根节点第一个
+子元素、紧贴顶部,效果上等同于"叠在图片右上角",但技术上是相对卡片
+整体定位,不是相对图片本身。
+
+## 2026-12-17(第二次)InformationDialog header 也要有 Notes 图标
+
+同 [OfferTableRow](../OfferTableRow/notes.md) 这次的补充——"Manage
+Offer" 弹窗(InformationDialog)关闭 × 左边本来也该有个 Notes 图标,
+之前漏了。这个文件只多了 `<InformationDialog>` 多传
+`:note="note"` `:show-notes="showNotes"`、多接
+`@open-note="noteDialogOpen = true"`,复用的还是已有的同一个
+`noteDialogOpen`/`<NoteDialog>` 实例。
+
 ## 2026-09-15 传 mobile 给 RemoveFromListDialog
 
 跟 [RemoveFromListDialog](../RemoveFromListDialog/notes.md) 同一批修的:

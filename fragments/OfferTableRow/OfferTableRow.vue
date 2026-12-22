@@ -283,6 +283,23 @@
       </div>
     </div>
 
+    <!-- 2026-12-17 新增 Notes 列,配合 showNotes prop(OfferDashboard 按
+         当前 tab 算,见 OfferTableHeader.vue 同名改动)——按 Frank 原型的
+         MVP 范围,一个 offer 只能有一条 note,图标按钮右上角的红点表示
+         "这一行已经有 note",细节见 fragments/NoteDialog/notes.md。 -->
+    <div v-if="showNotes" class="offer-table-row__cell offer-table-row__cell--notes">
+      <button
+        type="button"
+        class="offer-table-row__note-btn"
+        :class="{ 'offer-table-row__note-btn--has-note': !!note }"
+        :aria-label="note ? 'View note' : 'Add note'"
+        @click="noteDialogOpen = true"
+      >
+        <svg width="22" height="22" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M200-200h360v-200h200v-360H200v560Zm0 80q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v400L600-120H200Zm80-280v-80h200v80H280Zm0-160v-80h400v80H280Zm-80 360v-560 560Z"/></svg>
+        <span v-if="note" class="offer-table-row__note-dot" aria-hidden="true"></span>
+      </button>
+    </div>
+
     <InformationDialog
       v-model="dialogOpen"
       :photo-url="photoUrl"
@@ -304,10 +321,19 @@
       :history="history"
       :has-prev="hasPrevDeal"
       :has-next="hasNextDeal"
+      :note="note"
+      :show-notes="showNotes"
       @prev="$emit('prev-deal')"
       @next="$emit('next-deal')"
+      @open-note="noteDialogOpen = true"
     />
     <RemoveFromListDialog v-model="removeDialogOpen" @remove="$emit('remove-from-list')" />
+    <NoteDialog
+      v-model="noteDialogOpen"
+      :text="note"
+      @save="$emit('save-note', $event)"
+      @delete="$emit('delete-note')"
+    />
   </div>
 </template>
 
@@ -317,6 +343,7 @@ import StatusChip from '../StatusChip/StatusChip.vue'
 import OfferTypeBadge from '../OfferTypeBadge/OfferTypeBadge.vue'
 import InformationDialog from '../InformationDialog/InformationDialog.vue'
 import RemoveFromListDialog from '../RemoveFromListDialog/RemoveFromListDialog.vue'
+import NoteDialog from '../NoteDialog/NoteDialog.vue'
 
 const props = defineProps({
   // 单经销商账号时不显示 dealerName,第二列改用 auctionId 做主标题
@@ -377,13 +404,24 @@ const props = defineProps({
   // 组件需要从"自己是一个 flex 容器"变成"直接把 8 个 cell 交给外层 grid
   // 摆放"(display:contents)。默认 false,不影响这个组件自己独立的
   // Playground 预览(order 31)。
-  gridLayout: { type: Boolean, default: false }
+  gridLayout: { type: Boolean, default: false },
+  // 2026-12-17 新增,配合新的 Notes 功能——这一行当前的 note 文字,空
+  // 字符串 = 还没有 note。OfferDashboard 按 auctionId 存在自己的
+  // notesByAuctionId 里,这个组件不自己管理 note 数据,只负责显示图标/
+  // 红点和打开/关闭弹窗,细节见 fragments/NoteDialog/notes.md。
+  note: { type: String, default: '' },
+  // 同 OfferTableHeader.vue 的 showNotes,按当前 tab 控制(Frank 原型
+  // OFFERS_SELL_NOTES=false,只在 Buying tab 显示)。
+  showNotes: { type: Boolean, default: true }
 })
 // 2026-09-02 新增,配合上面两个 prop——点了 InformationDialog 的
 // Previous/Next 之后,原样往上 emit,交给真正维护列表的 OfferDashboard 处理
 // 2026-09-02 新增 remove-from-list,同 OfferCard.vue 的道理,细节见
 // fragments/RemoveFromListDialog/notes.md
-const emit = defineEmits(['prev-deal', 'next-deal', 'remove-from-list', 'viewed'])
+// 2026-12-17 新增 save-note/delete-note,配合新的 Notes 功能——这个组件
+// 自己不维护 note 数据,NoteDialog 的 save/delete 原样往上 emit,交给
+// OfferDashboard 按 auctionId 更新 notesByAuctionId。
+const emit = defineEmits(['prev-deal', 'next-deal', 'remove-from-list', 'viewed', 'save-note', 'delete-note'])
 
 const offerTypeLabel = computed(() =>
   props.offerType === 'make-offer' ? 'Make Offer' : 'In Negotiation'
@@ -391,6 +429,7 @@ const offerTypeLabel = computed(() =>
 
 const dialogOpen = ref(false)
 const removeDialogOpen = ref(false)
+const noteDialogOpen = ref(false)
 // 2026-09-14 新增,同 OfferCard.vue 的道理(细节见该文件同名注释):打开
 // 的这个 dialog 显示的 New 徽标不能直接绑活的 `statusNew` prop——那样会
 // 随着下面 emit('viewed') 让父级同步标记已读,立刻变成 false,dialog
@@ -792,17 +831,21 @@ const hoverButtons = computed(() => {
    定位+模糊覆盖——表格行本身只有 80px 高、Update 列只有一小块区域,
    直接切换显示/隐藏更简单,不需要模糊背后的车辆信息(本来也没有车辆
    信息挡在这一列)。 */
-/* 2026-09-02 按你的要求 + 对照 Figma node 1:21166:CTA 按钮组是右对齐
-   的(Figma 里这一坨按钮是 right:16px 绝对定位贴着列右边缘,不是贴左)。
-   这里没有用绝对定位(原因见上面注释),改成让这个 flex 容器自己撑满
-   整列宽度、内部子元素靠 justify-content:flex-end 推到右边——只影响
-   CTA 这一块,不影响它旁边 chips+日期(.offer-table-row__update-default)
-   那一块的对齐方式,两者是互斥显示、各自独立布局 */
+/* 2026-12-17 改成左对齐(justify-content:flex-start)。之前(2026-09-02)
+   按 Figma node 1:21166 做成右对齐,是因为那时 Update 是表格最后一列,
+   "贴列右边缘"等于"贴表格真正的右边缘"。现在 Update 右边多了 Notes 列
+   (见 NoteDialog/Notes 功能那次改动),右对齐就变成贴着 Notes 列、离
+   Notes 图标很近——这正是用户反馈"hover 的时候 button 的位置不对"的
+   原因。参照用户给的参考截图(Frank 原型的表格:hover CTA 是左对齐,
+   紧跟在 Asked 列后面,和 Notes 列之间留了一大块空白),这里改成左对齐,
+   和它旁边 chips+日期默认是靠左对齐(flex 默认 justify-content:
+   flex-start,没显式设置)保持一致——这两块本来就该是同一种对齐方式,
+   只是之前因为 Figma 的"贴右边缘"要求被迫不一致。 */
 .offer-table-row__ctas {
   display: none;
   width: 100%;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 8px;
 }
 .offer-table-row:hover .offer-table-row__update-default {
@@ -866,4 +909,45 @@ const hoverButtons = computed(() => {
   white-space: nowrap;
   cursor: pointer;
 }
+
+/* 2026-12-17 新增,配合 Notes 功能,细节见 fragments/NoteDialog/notes.md。
+   64px 宽度和 OfferTableHeader.vue 的 Notes 表头列保持一致。
+   2026-12-17(第二次)补上 display:flex——.offer-table-row__cell 基础规则
+   本身不是 flex 容器(见上面"height:80px"那条,纯 block+padding),之前
+   这里只写了 align-items/justify-content,没有 display:flex,这两个
+   属性在 block 元素上完全不生效,图标按钮实际上是贴着 padding:0 的格子
+   左上角摆放,跟表头"Notes"文字(表头的基础 cell 规则本身就是
+   flex-direction:column 的 flex 容器,居中是生效的)对不上——这正是你
+   说的"notes title 和下面的icon 没有 center align"。 */
+.offer-table-row__cell--notes { flex: 0 0 64px; display: flex; align-items: center; justify-content: center; padding: 0; }
+.offer-table-row__note-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: #00558C;
+  cursor: pointer;
+}
+.offer-table-row__note-btn:hover { background: rgba(73, 69, 79, 0.08); }
+/* 红点颜色 #FF5449 借用 Frank 原型的值,本项目没有独立核实过,待确认
+   (见 fragments/NoteDialog/notes.md"待你确认") */
+.offer-table-row__note-btn--has-note .offer-table-row__note-dot {
+  display: block;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #FF5449;
+  border: 2px solid #FFFFFF;
+  box-sizing: content-box;
+}
+.offer-table-row__note-dot { display: none; }
 </style>

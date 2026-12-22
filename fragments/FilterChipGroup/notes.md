@@ -195,3 +195,31 @@ center`,让 `Clear` 的白色背景刚好盖满整个 chip 的高度,不多不�
 下(有 Dealership chip)这条线正常显示;桌面版(不管 Buying/Selling)
 竖线一直都在,不受影响;选中筛选项后 "Clear" 完整盖住底下 chip,再也
 看不到圆角边框上下露出的痕迹;无 console 报错。
+
+## 2026-12-15 按新 Figma 参照更新 chip 配色(数量显示逻辑不变)
+
+你给了新的 Figma 参照("Q3 Audit References" 文件,fileKey
+`emuSy6PsGK4Oaejtyzx1cE`,node `269:3048`,"Preset Filters"),担心
+selected 的样子和数字颜色是不是变了。用 `get_design_context` 核实后:
+
+| 状态 | 旧值 | 新值 |
+|---|---|---|
+| 未选中·启用 边框/文字 | `#212121`/`#212121` | `#8D9199`(border/strong)/`#0E0E0F`(text/primary) |
+| 选中 背景/边框/文字 | `#F0F8FF`/`#0061A5`/`#0061A5` | `#E6F6FC`(background/selected)/`#00558C`/`#00558C`(text/brand-2nd) |
+| disabled(数量0) | `#8D9199`/`#8D9199` | 按你的要求**保持不动**,未跟随未选中态一起改边框色 |
+
+选中态新颜色正好跟 `.filter-chip--dealer-active`(经销商摘要顶替态)
+已经在用的配色一样,等于新稿把所有 chip 的选中色统一成了那一套。
+
+**没有改的部分(按你的要求,先只同步颜色):**
+新参照的 selected 态实际上还带了一个 ✓ check icon + 独立的圆形数量
+徽标(`#1A78C4` 底 / `#F7F7F8` 字,固定不变,不随选中/未选中变色),
+取代了现在内联的 `(N)` 文字;"Selected: More than One" 时文案还会变成
+`"{label} +N"`(徽标仍显示总数)。这些结构性改动(icon、徽标、`+N`
+文案)这次**没有做**,现有的内联 `(N)` 文字逻辑原样保留——意味着数量
+现在跟 chip 文字共用同一个颜色(选中态下数字也会变成 `#00558C`),不会
+像新稿徽标那样固定蓝底白字。
+
+**待确认的 gap:** 这次给的 Figma 参照里没有 disabled 态的实例,所以
+disabled 维持原样是基于"你要求先不动"的决定,不是核实过的新设计——
+如果后续有 disabled 态的新参照,边框色可能还要再调一次。

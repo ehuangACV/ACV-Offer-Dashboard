@@ -1,5 +1,38 @@
 # OfferTableRow — Notes
 
+## 2026-12-17 新增 Notes 列
+
+配合 OfferDashboard 新增的 Notes 功能(来源是 Frank 同事的原型,细节见
+[NoteDialog/notes.md](../NoteDialog/notes.md))。新增:
+- `note` prop(String,默认空字符串)——这一行当前的 note 文字,数据
+  本身存在 OfferDashboard 的 `notesByAuctionId` 里,这个组件自己不维护
+  note 数据,只负责显示。
+- `showNotes` prop(Boolean,默认 true)——Frank 原型 `OFFERS_SELL_NOTES
+  =false`,Notes 只在 Buying tab 出现,这个组件自己不知道"现在是哪个
+  tab",由 OfferDashboard 传进来。
+- Notes 列:40px 圆形图标按钮(复用 Material 的 note/description 图标
+  path),有 note 时右上角一个 `#FF5449` 红点(这个颜色借用 Frank 原型,
+  本项目没有独立核实过)。
+- 新建的 `NoteDialog` 组件(照抄 RemoveFromListDialog 的弹窗结构,细节
+  见该组件自己的 notes.md),点图标打开,`noteDialogOpen` 是这个组件
+  内部状态(同 `removeDialogOpen` 的道理),`@save`/`@delete` 原样 emit
+  成 `save-note`/`delete-note`,交给 OfferDashboard 按 auctionId 更新
+  真正的 note 数据——这个组件只认识自己这一行,不知道 auctionId 之外
+  还有什么。
+- 一个 offer 只能有一条 note(MVP 范围),没有做 Frank 原型里 post-MVP
+  的多条 note 侧边栏。
+
+## 2026-12-17(第二次)InformationDialog header 也要有 Notes 图标
+
+你发截图指出"Manage Offer"弹窗(InformationDialog)的关闭 × 左边本来也
+该有个 Notes 图标——核对 Frank 原型确认这是之前列改动清单时漏掉的第三个
+入口(表格列图标/卡片图标/这个弹窗图标,原型里是同一个
+`OFFERS_SELL_NOTES` 开关统一控制的三处)。这个文件这边只多了两处绑定:
+`<InformationDialog>` 多传 `:note="note"` `:show-notes="showNotes"`,
+多接 `@open-note="noteDialogOpen = true"`——复用的是已经存在的同一个
+`noteDialogOpen`/`<NoteDialog>` 实例,不是又新建一份,细节见
+[InformationDialog/notes.md](../InformationDialog/notes.md)。
+
 ## 2026-10-08 Auction ID/Type 列第二行(Type 徽标)跟 Vehicle 列对不齐
 
 你反馈 Auction ID 这一列(`.offer-table-row__cell--dealer`)看起来不像
@@ -634,3 +667,57 @@ computed,定义:`!/[hd]/.test(timeRemaining) && /m/.test(timeRemaining)`
 
 按你的要求再加一次12px，三列变成102/97/105px，跟 `OfferTableHeader.vue`/
 `OfferDashboard.vue` 的同名列宽同步。
+
+## 2026-12-17 hover CTA 按钮组从右对齐改成左对齐
+
+你反馈"notes icon 在 tables 上的位置，还有 hover on 的时候 button 的位置
+也不对"，并给了一张参考截图确认"截图上是对的位置"。
+
+根源：`.offer-table-row__ctas`（hover 整行时 Update 列显示的小号 CTA
+按钮组，比如"Make New Offer"/"Remove From List"）从 2026-09-02 起一直是
+`justify-content: flex-end`（右对齐），当时的理由是对照 Figma node
+1:21166——那时 Update 是表格最后一列，"贴列右边缘"等于"贴表格真正的
+右边缘"。后来 Notes 列加到了 Update 右边（见本文件上面"新增 Notes 列"
+那条），右对齐就变成贴着 Notes 列、离 Notes 图标很近——这正是你说的
+"位置不对"。
+
+对照你给的参考截图（Frank 原型的表格，hover CTA 是左对齐，紧跟在 Asked
+列后面，和 Notes 列之间留了一大块空白，和 CSS 里 `.upd-cta { justify-
+self: start; }` 对得上），把 `.offer-table-row__ctas` 改成
+`justify-content: flex-start`。改完用 `getBoundingClientRect()` 量过：
+CTA 按钮左边缘到 Update 列左边缘正好 16px（跟这一列自己的 padding 一致），
+和它旁边 chips+日期默认的左对齐（flex 默认 `justify-content: flex-
+start`，没显式设置过）现在是一致的——这两块本来就该同一种对齐方式，之
+前只是因为 Figma 的"贴右边缘"要求被迫不一致。
+
+Notes 图标本身的垂直位置另外测过（`getBoundingClientRect()` 看各行纵向
+间距，稳定在 80px 一行，hover 前后没有偏移），没有发现纵向错位的问题，
+"位置不对"目前判断就是上面这一个右对齐的问题。
+
+Frank 原型里还有一条"鼠标 hover 在 Notes 图标本身上时，Update 列强制切
+回 chips+日期（不显示 CTA）"的互斥规则（`:has(td.offer-notes-td:hover)`），
+这次没有一并实现——你这次反馈的是按钮位置，不是这条互斥行为，范围之外
+的东西先不动，需要的话单独确认。
+
+## 2026-12-17（第二次）Notes 图标和表头"Notes"文字没有居中对齐
+
+你发了张截图说"notes title 和下面的icon center align"（表头"Notes"文字
+和下面每一行的图标应该对齐）。
+
+用 `getBoundingClientRect()` 量了表头和数据行的 Notes 列：表头文字已经
+是居中的（centerX 和整列的 centerX 一致），但图标按钮的 centerX 比整列
+centerX 偏左 12px——用 `getComputedStyle` 查 `.offer-table-row__cell
+--notes` 的 `display`，结果是 `block`,不是 `flex`。
+
+根因：`.offer-table-row__cell` 这个基础规则本身不是 flex 容器（就是普通
+的 `height:80px` + padding 的 block 元素），`.offer-table-row__cell
+--notes` 这条覆盖规则只写了 `align-items:center;justify-content:
+center;`，没有同时写 `display:flex`——这两个属性在 block 元素上完全不
+生效（CSS 规范:align-items/justify-content 只在 flex/grid 容器上有意义),
+图标按钮实际上是贴着这个格子（padding 已经设成 0）的左上角摆放,不是
+居中。反观 `OfferTableHeader.vue` 的 `.offer-table-header__cell` 基础
+规则本身就是 `display:flex;flex-direction:column;`，所以表头那边的
+"Notes"文字一直是真的居中的,只是数据行这边漏了 `display:flex`。
+
+补上 `display: flex;` 后重新量过,图标和表头文字的 centerX 完全一致
+(都是 1664px,之前图标是 1652px)。

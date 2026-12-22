@@ -178,6 +178,13 @@
     <div class="offer-table-header__cell offer-table-header__cell--update">
       <span class="offer-table-header__title">Update</span>
     </div>
+    <!-- 2026-12-17 新增 Notes 列,配合 OfferTableRow.vue 同名改动——按你
+         的要求照抄 Frank 原型的范围(OFFERS_SELL_NOTES=false),只在
+         Buying tab 显示,由 OfferDashboard 按当前 tab 算好 showNotes 传
+         进来,这个组件自己不知道"现在是哪个 tab",细节见 notes.md。 -->
+    <div v-if="showNotes" class="offer-table-header__cell offer-table-header__cell--notes">
+      <span class="offer-table-header__title">Notes</span>
+    </div>
   </div>
 </template>
 
@@ -212,6 +219,14 @@ defineProps({
   viewerRole: {
     type: String,
     default: 'seller'
+  },
+  // 2026-12-17 新增,配合新的 Notes 功能(见下面 Notes 列)——Frank 原型
+  // 里 Notes 功能按 OFFERS_SELL_NOTES=false 只在 Buying tab 显示,
+  // OfferDashboard 按当前 tab 算好传进来,默认 true 不影响这个组件自己
+  // 独立的 Playground 页(order 30)。
+  showNotes: {
+    type: Boolean,
+    default: true
   }
 })
 defineEmits(['sort'])
@@ -342,6 +357,9 @@ const infoBtnRef = ref(null)
    16px左padding一致,不再需要单独覆盖,原来的 padding-left:24px 直接
    删掉;宽度跟着从225px收窄到217px。 */
 .offer-table-header__cell--update { flex: 0 0 217px; min-width: 0; }
+/* 2026-12-17 新增,64px 够放下 OfferTableRow.vue 那颗 40px 圆形 note
+   图标按钮 + 左右一点留白,不是量出来的精确值,见 notes.md。 */
+.offer-table-header__cell--notes { flex: 0 0 64px; align-items: center; padding-left: 0; padding-right: 0; }
 
 .offer-table-header__title-row {
   display: flex;

@@ -94,5 +94,15 @@ export default {
     type: 'text',
     label: 'Expired-at time, optional (expiredAt, empty = omit)',
     default: ''
+  },
+  note: {
+    type: 'text',
+    label: 'Existing note text, empty = no note (note)',
+    default: ''
+  },
+  showNotes: {
+    type: 'boolean',
+    label: 'Show note icon on image (showNotes, Buying tab only)',
+    default: true
   }
 }

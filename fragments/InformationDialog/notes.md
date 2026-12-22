@@ -675,3 +675,36 @@ declined..."，点 Accept 后复选框显示"Accept Counter"；Make Offer 的
 
 **这次特意没改的（你说先不动）：** 输入面板标题"Counter offer"（固定
 搭配词组）、历史记录区兜底标题"Pending Offer"（泛指名词）。
+
+## 2026-12-17 补上 Notes 功能漏掉的一个入口：header 上的 Notes 图标
+
+背景：加完表格/卡片上的 Notes 图标+弹窗之后，你发截图指出这个
+Information Dialog（对应 Frank 原型里的 Manage Offer 弹窗）的关闭 ×
+左边本来也应该有一个 Notes 图标——回去核对 Frank 的原型文件
+（`C:\Users\Einphix\Downloads\index (2).html`）确认了：`#info-dialog`
+header 里确实有一个 `id="info-note"` 按钮，紧挨在关闭按钮左边，同一个
+note_alt 图标+红点，点击打开的是同一个 note 编辑弹窗（`window.OfferNotes
+.open(currentId, noteBtn)`），受同一个 `OFFERS_SELL_NOTES` 开关控制
+（原型注释原话："OFFERS_SELL_NOTES true = notes on the Selling tab
+(column, card icon, **Manage Offer modal icon**)"）——这是之前列改动
+清单时漏掉的第三个入口，不是这次新设计的功能。
+
+做法：新增 `note`/`showNotes` 两个 prop（含义和 OfferTableRow/OfferCard
+同名 prop完全一样），新增 `open-note` emit。这个组件自己**不**渲染
+`NoteDialog`——OfferTableRow/OfferCard 各自已经有一份 NoteDialog 实例
+（跟它们各自的 `removeDialogOpen`/`noteDialogOpen` 同一个模式），点这里
+的图标只是把意图 emit 上去，由外层把自己那份 NoteDialog 打开，不是在
+这个组件里再挂一份重复的 NoteDialog 实例。desktop 版图标直接加在
+`.info-dialog__header` 里（新增 `.info-dialog__header-actions` 包一层，
+跟关闭按钮同一个 24×24 视觉重量，不是照抄 Frank 原型给的 48px 触控区——
+这个组件原有的关闭按钮本来就没有套那一层）。
+
+mobile 版（`v-if="mobile"` 那个分支，用的是 `<MobileTopBar>`）额外给
+`MobileTopBar.vue` 加了一个可选的 `#actions` 具名插槽（右侧绝对定位，
+默认不传内容时完全不渲染，不影响 OfferDashboard 自己最外层用这个组件的
+样子）——这个场景下图标放大到 40×40 触控区，跟 OfferTableRow.vue 的
+`.offer-table-row__note-btn` 同一个尺寸约定，不是桌面版 24×24 那个小
+图标。
+
+红点颜色 `#FF5449` 跟表格/卡片上的图标一样，借用 Frank 原型的值，本项目
+没有独立核实过，待确认（同一条"待你确认"，不是这里单独新引入的）。
