@@ -132,3 +132,38 @@ console 报错。
 Expired 各自归到它自己 mock 原本的 offerType 对应的组（比如买家侧
 Declined 例子本身 offerType 是 make-offer，归进 Make Offer 组，不是
 凭状态名称猜的）。
+
+## 2026-12-22 修复真实 bug：index.html 里这个页面的 14 条内联 mock 数据
+过期了，点卡片弹出的 Information Dialog 协商历史是空的
+
+你反馈这个页面（"Offer Card — All States"）点开卡片弹出的 Information
+Dialog，"Pending Offer"下面本该显示的协商历史气泡是空的，但 Dashboard
+点开同一个弹窗是正常的。
+
+根因不在这个组件本身，而在 `index.html` 手动镜像这个页面时内联的那份
+mock 数据——`OfferCardGallery.vue` 的真实 `<script setup>` 是直接
+`import` [`fragments/OfferCard/mock.js`](../OfferCard/mock.js) 里的 14
+个具名导出（细节见该文件头注释），`index.html` 因为是 zero-build 的
+单文件镜像、没有真正的模块系统，只能手动把这 14 个对象的字面量抄一份
+进去。上次手动抄的时间停在 2026-09-01（那次把数量从 5 补到后来的
+7+7=14），之后 mock.js 在"2026-08 补充 Information Dialog 需要的字段"
+那次新增了 `reservePrice`/`acvEstimate`/`reportUrl`/`history` 四个字段
+（这四个字段卡片本身不显示，只是传给点 CTA 弹出的 InformationDialog
+用）——`index.html` 这份内联副本当时没跟着补,这四个字段在这 14 条里
+全部缺失，`InformationDialog` 拿到的 `history` 自然是 `undefined`→走
+prop 默认值 `[]`，协商历史的 `v-for` 列表直接空着(`reservePrice`/
+`acvEstimate`/`reportUrl` 也一样缺,只是这几个字段凑巧有别的来源或者
+显示位置不同、不像 `history` 那么显眼,你当时没注意到)。Dashboard 用的
+是另一份完全独立的数据(`index.html` 里的 `rowMocks`,给 OfferTableRow/
+OfferCard 用),从一开始就有这几个字段,没有这个问题。
+
+修法是逐条把 `index.html` 里这 14 个内联对象补上 mock.js 当前这四个
+字段的值(`buyerExpiredExample` 那条还额外补了同样漏传的
+`counterpartyAmount: '$4,300'`),数值和真实 `mock.js` 逐字一致,不是
+重新编的。标签文案("In Negotiation · Received — ..."这些)、已有字段
+原样不动。
+
+这是这个项目 zero-build 镜像模式(`fragments/*.vue` 是源头、
+`index.html` 靠人工抄一份保持同步)本身的结构性风险——`.vue` 源文件改了
+字段,`index.html` 的镜像副本不会自动跟着变,只能靠之后再有人手动发现
+并补齐,这次就是补齐晚了几个月的一个例子。
